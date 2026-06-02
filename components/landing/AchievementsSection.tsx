@@ -77,7 +77,7 @@ export default function AchievementsSection() {
           <span className={styles.sectionLabel}>Recognition & Milestones</span>
           <h2 className={styles.title}>Achievement Spotlight</h2>
           <p className={styles.subtitle}>
-            A spotlight ribbon for wins, milestones, and hackathon results instead of another generic card grid.
+            
           </p>
         </motion.div>
 
