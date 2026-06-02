@@ -78,7 +78,7 @@ export default function ResearchSection() {
           <span className={styles.sectionLabel}>Publications & Research</span>
           <h2 className={styles.title}>Research Signal Line</h2>
           <p className={styles.subtitle}>
-            Publications, reports, and experiments arranged like a research control stream instead of repeated cards.
+            Publications, reports, and experiments.
           </p>
         </motion.div>
 
