@@ -28,9 +28,9 @@ export default function MotionDirector(){
     headings.forEach(h=>gsap.fromTo(h,{clipPath:'inset(0 0 100% 0)',y:22},{clipPath:'inset(0 0 0% 0)',y:0,duration:1.05,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 92%',once:true}}));
    });
    if(desktop)root.querySelectorAll<HTMLElement>('article[id^="project-"]').forEach((article)=>{
-    const text=article.querySelector('[class*="projectText"]');const art=article.querySelector('[class*="projectImage"]');
+    const text=article.querySelector('h3');const art=null;
     if(text)gsap.fromTo(text,{y:42,opacity:.45},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:article,start:'top 95%',end:'top 35%',scrub:.65}});
-    if(art)gsap.fromTo(art,{clipPath:'inset(10% 7% 12% 7% round 2px)',filter:'brightness(.65)'},{clipPath:'inset(0% 0% 0% 0% round 2px)',filter:'brightness(1)',ease:'none',scrollTrigger:{trigger:article,start:'top 95%',end:'top 25%',scrub:.75}});
+
    });
    if(layer.current)gsap.to(layer.current,{'--travel':1,ease:'none',scrollTrigger:{trigger:root,start:'top top',end:'bottom bottom',scrub:1}});
   },root);
