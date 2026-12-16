@@ -1,2 +1,2 @@
-import EditorialLab from '@/components/landing/EditorialLab';
-export default function HomePage(){return <EditorialLab/>;}
+import BeyondCode from '@/components/landing/BeyondCode';
+export default function HomePage(){return <BeyondCode/>;}
