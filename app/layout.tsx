@@ -7,8 +7,8 @@ const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-displ
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
-  title: 'Pranav Balasaheb Deokar | Portfolio',
-  description: 'B.Tech CSE student specializing in AI/ML, full-stack development, and innovative engineering solutions. CGPA: 8.93/10',
+  title: 'Pranav Deokar | Intelligence, engineered.',
+  description: 'Final-year Computer Engineering student (AI/ML Honours) building AI systems, data analytics and software. CGPA: 8.98/10.',
   keywords: [
     'Pranav Deokar',
     'Full-Stack Developer',
@@ -23,15 +23,15 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Pranav Balasaheb Deokar' }],
   openGraph: {
-    title: 'Pranav Balasaheb Deokar | Full-Stack Developer & AI/ML Engineer',
-    description: 'B.Tech CSE student specializing in AI/ML, full-stack development, and innovative engineering solutions',
+    title: 'Pranav Deokar | AI, Data & Software',
+    description: 'AI/ML, data analytics, applied research and AI-native software engineering.',
     type: 'website',
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Pranav Balasaheb Deokar | Full-Stack Developer & AI/ML Engineer',
-    description: 'B.Tech CSE student specializing in AI/ML, full-stack development, and innovative engineering solutions',
+    title: 'Pranav Deokar | AI, Data & Software',
+    description: 'AI/ML, data analytics, applied research and AI-native software engineering.',
   },
   robots: {
     index: true,
