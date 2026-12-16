@@ -12,7 +12,7 @@ function PortraitPoints({paused}:{paused:boolean}){
  const group=useRef<THREE.Group>(null);
  const mat=useMemo(()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0},pixel:{value:1}},vertexShader:`
  attribute float tone; attribute float warm; varying float lightness; varying float warmth; uniform float time; uniform float pixel;
- void main(){vec3 p=position;p.x+=sin(p.y*3.+time*.7)*.017;p.z+=cos(p.x*4.+p.y*2.+time*.7)*.022;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp((13.+tone*9.)*pixel/-mv.z,1.2,4.3);lightness=tone;warmth=warm;}`,
+ void main(){vec3 p=position;p.x+=sin(p.y*3.+time*.7)*.017;p.z+=cos(p.x*4.+p.y*2.+time*.7)*.022;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp((7.+tone*6.)*pixel/-mv.z,.85,2.9);lightness=tone;warmth=warm;}`,
  fragmentShader:`varying float lightness;varying float warmth;void main(){float r=length(gl_PointCoord-.5);float a=1.-smoothstep(.17,.5,r);vec3 cool=vec3(.35,.73,.91);vec3 gold=vec3(1.,.69,.38);vec3 c=mix(cool,gold,warmth);c=mix(c,vec3(1.,.96,.88),lightness*.58);gl_FragColor=vec4(c*(.38+lightness*.83),a*(.48+.49*lightness));}`}),[]);
  useEffect(()=>{
   let live=true;const im=new Image();
@@ -24,7 +24,7 @@ function PortraitPoints({paused}:{paused:boolean}){
    ctx.drawImage(im,ox,oy,cw,ch,0,0,220,280);
    const rgba=ctx.getImageData(0,0,220,280).data;
    const pos:number[]=[],tone:number[]=[],warm:number[]=[];
-   for(let y=0;y<280;y++)for(let x=0;x<220;x++){const j=(y*220+x)*4;if(rgba[j+3]<120)continue;const l=(.2126*rgba[j]+.7152*rgba[j+1]+.0722*rgba[j+2])/255;const t=Math.pow(l,.63);const px=(x/220-.5)*3.5,py=(.5-y/280)*4.4;const head=y<113;const z=(head?Math.max(0,1-((x-105)/66)**2)*.38:.04)+t*.10;pos.push(px,py,z);tone.push(t);warm.push(THREE.MathUtils.clamp(.25+x/220*.65+(rgba[j]-rgba[j+2])/300,.05,1));}
+   for(let y=0;y<280;y++)for(let x=0;x<220;x++){const j=(y*220+x)*4;if(rgba[j+3]<120)continue;const l=(.2126*rgba[j]+.7152*rgba[j+1]+.0722*rgba[j+2])/255;const t=Math.pow(l,.63);const jitter=Math.sin(x*127.1+y*311.7)*43758.5453;const dx=(jitter-Math.floor(jitter)-.5)*.65;const px=((x+dx)/220-.5)*3.5,py=(.5-(y+dx*.6)/280)*4.4;const head=y<113;const z=(head?Math.max(0,1-((x-105)/66)**2)*.38:.04)+t*.10;pos.push(px,py,z);tone.push(t);warm.push(THREE.MathUtils.clamp(.25+x/220*.65+(rgba[j]-rgba[j+2])/300,.05,1));}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('tone',new THREE.Float32BufferAttribute(tone,1));g.setAttribute('warm',new THREE.Float32BufferAttribute(warm,1));setGeometry(g);
   };im.src=photo;return()=>{live=false}
  },[]);
