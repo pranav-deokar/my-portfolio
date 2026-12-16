@@ -1,9 +1,16 @@
 [
   {
+    "id": "fin",
+    "src": "/evidence/captures/fin-landing.jpg",
+    "title": "FinPilot AI — public landing page",
+    "source": "https://finpilot.pranavdeokar.in/",
+    "capturedAt": "2026-12-16T16:53:55.919Z"
+  },
+  {
     "id": "atom",
     "src": "/evidence/captures/atom-landing.jpg",
     "title": "AtomQuest — public sign-in / product introduction",
     "source": "https://atom-quest-goal-intelligence-platfo.vercel.app/",
-    "capturedAt": "2026-12-16T16:35:21.248Z"
+    "capturedAt": "2026-12-16T16:53:58.513Z"
   }
 ]
