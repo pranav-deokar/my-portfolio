@@ -2,7 +2,7 @@ name: Portfolio browser verification
 on:
   push:
     branches: ['portfolio/editorial-lab']
-    paths: ['components/landing/BeyondCode.tsx','components/landing/BeyondCode.module.css','components/landing/OpticalFilm.tsx','scripts/verify-portfolio.mjs','.github/workflows/verify-portfolio.yml']
+    paths: ['components/landing/BeyondCode.tsx','components/landing/BeyondCode.module.css','components/landing/OpticalFilm.tsx','components/landing/CinematicWorld.tsx','components/landing/CinematicSequence.tsx','components/landing/CinematicSequence.module.css','scripts/verify-portfolio.mjs','.github/workflows/verify-portfolio.yml']
   workflow_dispatch:
 permissions:
   contents: read

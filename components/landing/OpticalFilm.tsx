@@ -35,9 +35,9 @@ export default function OpticalFilm(){
  const leave=()=>{target=null;dirty=true};const scrollTarget=()=>{const el=document.elementFromPoint(pointer.x,pointer.y);target=el?.closest('[data-optical-host]')?.querySelector<HTMLImageElement>('img[data-optical]')||null;dirty=true};const size=()=>{const d=Math.min(devicePixelRatio,1.5);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);gl.viewport(0,0,canvas.width,canvas.height);dirty=true};
  const texture=(img:HTMLImageElement)=>{const key=img.currentSrc||img.src;if(cache.has(key))return cache.get(key);if(!img.complete||!img.naturalWidth||new URL(key,location.href).origin!==location.origin)return undefined;const t=gl.createTexture();if(!t)return;try{gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);cache.set(key,t);return t}catch{gl.deleteTexture(t);return undefined}};
  let current:HTMLImageElement|null=null;
- const draw=(now:number)=>{frame=requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/1000||.016);last=now;const k=1-Math.exp(-dt*14);const slow=1-Math.exp(-dt*4);
+ const draw=(now:number)=>{frame=requestAnimationFrame(draw);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;const k=1-Math.exp(-dt*14);const slow=1-Math.exp(-dt*4);
  if(target&&target!==current){current=target;mouse={...pointer};wake={...pointer};strength=0}
- strength+=( (target?1:0)-strength)*k;
+ const film=document.getElementById('systems');if(film){const b=film.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>innerHeight*.2)target=null;}strength+=( (target?1:0)-strength)*k;
  if(strength<.008&&!target){if(dirty){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);dirty=false}current=null;return}
  mouse.x+=(pointer.x-mouse.x)*k;mouse.y+=(pointer.y-mouse.y)*k;wake.x+=(mouse.x-wake.x)*slow;wake.y+=(mouse.y-wake.y)*slow;dirty=true;
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!current||!current.isConnected)return;
