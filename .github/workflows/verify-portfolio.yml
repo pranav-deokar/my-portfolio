@@ -1,0 +1,35 @@
+name: Portfolio browser verification
+on:
+  push:
+    branches: ['portfolio/editorial-lab']
+    paths: ['components/landing/BeyondCode.tsx','components/landing/BeyondCode.module.css','components/landing/OpticalFilm.tsx','scripts/verify-portfolio.mjs','.github/workflows/verify-portfolio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/portfolio/editorial-lab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install app and test browser
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/portfolio-capture" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/portfolio-capture/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Start local preview with isolated test environment
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+          SUPABASE_SERVICE_ROLE_KEY: local-test-placeholder
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: local-test-placeholder
+          JWT_SECRET: local-test-placeholder
+        run: |
+          npm run dev > "$RUNNER_TEMP/portfolio-dev.log" 2>&1 &
+          for i in {1..90}; do curl -fsS --max-time 5 http://127.0.0.1:3000/ >/dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/portfolio-dev.log"
+          exit 1
+      - name: Browser checks and screenshots
+        run: CAPTURE_HOME="$RUNNER_TEMP/portfolio-capture" node scripts/verify-portfolio.mjs

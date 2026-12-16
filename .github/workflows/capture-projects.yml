@@ -19,8 +19,17 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-capture" --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/portfolio-capture/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Capture unauthenticated project pages
-        run: CAPTURE_HOME="$RUNNER_TEMP/portfolio-capture" node scripts/capture-projects.mjs
+      - name: Render original Transformer landing page
+        run: |
+          git clone --depth 1 https://github.com/pranav-deokar/transformer-fault-prediction.git "$RUNNER_TEMP/transformer"
+          cd "$RUNNER_TEMP/transformer/frontend"
+          npm ci --no-audit --no-fund
+          npm run dev -- --host 127.0.0.1 --port 4177 > "$RUNNER_TEMP/transformer.log" 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4177/ >/dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/transformer.log"
+          exit 1
+      - name: Capture public project interfaces and local source
+        run: TRANSFORMER_LOCAL_URL=http://127.0.0.1:4177/ CAPTURE_HOME="$RUNNER_TEMP/portfolio-capture" node scripts/capture-projects.mjs
       - name: Commit only captured evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
