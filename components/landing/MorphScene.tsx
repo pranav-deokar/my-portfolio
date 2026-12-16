@@ -4,7 +4,7 @@ import {Canvas,useFrame} from '@react-three/fiber';
 import * as THREE from 'three';
 
 type V=[number,number,number];
-const N=9000;
+const N=18000;
 function makeShape(mode:number){
  let seed=12345+mode*197;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const pts:V[]=[];const push=(x:number,y:number,z:number)=>pts.push([x,y,z]);
@@ -30,14 +30,14 @@ function makeShape(mode:number){
   for(let k=0;k<5;k++){const a=k*Math.PI*2/5,c:V=[2.03*Math.cos(a),2.03*Math.sin(a),.28*Math.sin(a*2)];sphere(c,.22,550);line([0,0,0],c,230)}
   for(let i=0;i<1300;i++){const t=rand()*Math.PI*2;push(1.8*Math.cos(t),.46*Math.sin(t),1.8*Math.sin(t))}
  }
- const out=new Float32Array(N*3);for(let i=0;i<N;i++){const v=pts[i%pts.length];out.set(v,i*3)}return out
+ const out=new Float32Array(N*3);for(let i=0;i<N;i++){const v=pts[i%pts.length];out.set(v.map(x=>x+(rand()-.5)*.022),i*3)}return out
 }
 function Cloud({chapter}:{chapter:number}){
  const group=useRef<THREE.Group>(null);const cloud=useRef<THREE.Points>(null);
  const shapes=useMemo(()=>[0,1,2,3].map(makeShape),[]);
  const geometry=useMemo(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(shapes[0].slice(),3));return g},[shapes]);
- const material=useMemo(()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uPixel:{value:1}},vertexShader:`uniform float uTime; uniform float uPixel; varying float vWarm; varying float vDepth; void main(){vec3 p=position; p += .013*sin(p.yzx*7.+uTime*.6);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(10.*uPixel/-m.z,1.,3.7);vWarm=smoothstep(-1.7,1.7,-p.x+.25*sin(uTime+p.y));vDepth=clamp(1.-(-m.z-5.)*.11,.28,1.);}`,fragmentShader:`varying float vWarm;varying float vDepth;void main(){float d=length(gl_PointCoord-.5);float a=(1.-smoothstep(.08,.5,d))*vDepth;vec3 c=mix(vec3(.19,.63,.8),vec3(1.,.67,.3),vWarm);gl_FragColor=vec4(c,a*.8);}`}),[]);
+ const material=useMemo(()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uPixel:{value:1}},vertexShader:`uniform float uTime; uniform float uPixel; varying float vWarm; varying float vDepth; void main(){vec3 p=position; p += .013*sin(p.yzx*7.+uTime*.6);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(17.*uPixel/-m.z,1.6,4.2);vWarm=smoothstep(-1.7,1.7,-p.x+.25*sin(uTime+p.y));vDepth=clamp(1.-(-m.z-5.)*.11,.28,1.);}`,fragmentShader:`varying float vWarm;varying float vDepth;void main(){float d=length(gl_PointCoord-.5);float a=(1.-smoothstep(.08,.5,d))*vDepth;vec3 c=mix(vec3(.35,.83,1.),vec3(1.,.76,.44),vWarm);gl_FragColor=vec4(c,a*.93);}`}),[]);
  useFrame((state,dt)=>{const a=geometry.attributes.position as THREE.BufferAttribute;const target=shapes[chapter]||shapes[0];const k=1-Math.exp(-dt*5.8);for(let i=0;i<target.length;i++)a.array[i]+=(target[i]-a.array[i])*k;a.needsUpdate=true;material.uniforms.uTime.value=state.clock.elapsedTime;material.uniforms.uPixel.value=state.gl.getPixelRatio();if(group.current){const desired=chapter===1?-.28:chapter===2?-.15:.12;group.current.rotation.y+=(desired+state.pointer.x*.22-group.current.rotation.y)*k*.3;group.current.rotation.x+=((chapter===1?.25:0)+state.pointer.y*.12-group.current.rotation.x)*0.06;}});
  return <group ref={group}><points ref={cloud} geometry={geometry} material={material} frustumCulled={false}/></group>
 }
-export default function MorphScene({chapter}:{chapter:number}){return <Canvas camera={{position:[0,0,7.4],fov:43}} dpr={[1,1.5]} gl={{alpha:true,antialias:false}}><Cloud chapter={chapter}/></Canvas>}
+export default function MorphScene({chapter}:{chapter:number}){return <Canvas camera={{position:[0,0,6.15],fov:43}} dpr={[1,1.5]} gl={{alpha:true,antialias:false}}><Cloud chapter={chapter}/></Canvas>}
