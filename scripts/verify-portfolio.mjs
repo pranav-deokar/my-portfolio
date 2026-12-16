@@ -18,6 +18,7 @@ try{
   check(name+' no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   check(name+' hero photo loaded',await page.locator('img[alt="Pranav Deokar"]').evaluate(img=>img.complete&&img.naturalWidth>0));
   await shot(page,name+'-hero');
+  await page.locator('#systems').scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollTo(0,document.getElementById('systems').getBoundingClientRect().top+scrollY-76));await page.waitForTimeout(1800);check(name+' engineering film canvas',await page.locator('#systems canvas').count()>0);await shot(page,name+'-film-first');await page.getByRole('navigation',{name:'Choose engineering film chapter'}).getByRole('button').nth(2).click();await page.waitForTimeout(2000);check(name+' engineering film chapter change',await page.getByRole('navigation',{name:'Choose engineering film chapter'}).getByRole('button').nth(2).getAttribute('aria-pressed')==='true');await shot(page,name+'-film-boat');
   const work=page.locator('#work');await work.scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollTo(0,document.getElementById('work').getBoundingClientRect().top+scrollY-76));await page.waitForTimeout(1100);
   await shot(page,name+'-work');
   for(const [i,id] of ['aqua','fin','grid','atom'].entries()){
