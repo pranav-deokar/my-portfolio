@@ -3,7 +3,6 @@ import {useMemo,useRef} from 'react';
 import {Canvas,useFrame} from '@react-three/fiber';
 import * as THREE from 'three';
 const copper='#bd9054',base='#0e303a';
-const lerp=THREE.MathUtils.lerp;
 function Engine({progress,paused}:{progress:number;paused:boolean}){
  const assembly=useRef<THREE.Group>(null),packageRef=useRef<THREE.Group>(null),die=useRef<THREE.Group>(null),lid=useRef<THREE.Group>(null),signal=useRef<THREE.Group>(null);
  const routes=useMemo(()=>{const paths:THREE.Vector3[][]=[];for(let side=0;side<4;side++){for(let i=0;i<12;i++){const a=-.83+i*.151;const pts=[[a,.035,1.04],[a,.035,1.36],[a*1.42,.035,1.7+((i%3)*.11)],[a*1.42,.035,2.02]];const angle=side*Math.PI/2;paths.push(pts.map(([x,y,z])=>new THREE.Vector3(x*Math.cos(angle)+z*Math.sin(angle),y,z*Math.cos(angle)-x*Math.sin(angle))))}}return paths},[]);
@@ -19,7 +18,7 @@ function Engine({progress,paused}:{progress:number;paused:boolean}){
   if(die.current)die.current.position.y=d(die.current.position.y,.31+explode*.95);
   if(lid.current){lid.current.position.y=d(lid.current.position.y,.56+explode*1.85);lid.current.rotation.y=d(lid.current.rotation.y,explode*.13);lid.current.scale.setScalar(d(lid.current.scale.x,1-explode*.10));}
   const camera=state.camera;camera.position.x=d(camera.position.x,4.2-q*5.0,3);camera.position.y=d(camera.position.y,4.3+Math.sin(q*Math.PI)*1.5,3);camera.position.z=d(camera.position.z,6.1-q*.8,3);camera.lookAt(0,.45+explode*.25,0);
-  if(signal.current)signal.current.children.forEach((mesh,i)=>{const path=routes[i*3%routes.length];const f=paused?.55:((t*.40+i*.143)%1);const segment=Math.min(2,Math.floor(f*3));mesh.position.copy(path[segment]).lerp(path[segment+1],f*3-segment);mesh.position.y=.085});
+  if(signal.current)signal.current.children.forEach((mesh,i)=>{const path=routes[i*3%routes.length];const f=paused ? .55 :((t*.40+i*.143)%1);const segment=Math.min(2,Math.floor(f*3));mesh.position.copy(path[segment]).lerp(path[segment+1],f*3-segment);mesh.position.y=.085});
  });
  return <>
   <ambientLight intensity={.8}/><hemisphereLight args={['#9dbedb','#211810',1.7]}/>
