@@ -10,10 +10,21 @@ const photo='/profile.jpeg';
 function PortraitPoints({paused}:{paused:boolean}){
  const [geometry,setGeometry]=useState<THREE.BufferGeometry|null>(null);
  const group=useRef<THREE.Group>(null);
- const mat=useMemo(()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0},pixel:{value:1}},vertexShader:`
- attribute float tone; attribute float warm; varying float lightness; varying float warmth; uniform float time; uniform float pixel;
- void main(){vec3 p=position;p.x+=sin(p.y*3.+time*.7)*.017;p.z+=cos(p.x*4.+p.y*2.+time*.7)*.022;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp((7.+tone*6.)*pixel/-mv.z,.85,2.9);lightness=tone;warmth=warm;}`,
- fragmentShader:`varying float lightness;varying float warmth;void main(){float r=length(gl_PointCoord-.5);float a=1.-smoothstep(.17,.5,r);vec3 cool=vec3(.35,.73,.91);vec3 gold=vec3(1.,.69,.38);vec3 c=mix(cool,gold,warmth);c=mix(c,vec3(1.,.96,.88),lightness*.58);gl_FragColor=vec4(c*(.38+lightness*.83),a*(.48+.49*lightness));}`}),[]);
+ const pointer=useRef({x:0,y:0,inside:0});const cursor=useMemo(()=>new THREE.Vector2(),[]);const trail=useMemo(()=>new THREE.Vector2(),[]);const gl=useThree(s=>s.gl);
+ useEffect(()=>{const el=gl.domElement;const move=(e:PointerEvent)=>{if(e.pointerType==='touch')return;const r=el.getBoundingClientRect();pointer.current={x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2,inside:1}};const leave=()=>{pointer.current.inside=0};el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);return()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave)}},[gl]);
+ const mat=useMemo(()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0},pixel:{value:1},mouse:{value:new THREE.Vector2()},trail:{value:new THREE.Vector2()},strength:{value:0},aspect:{value:1}},vertexShader:`
+ attribute float tone; attribute float warm; varying float lightness; varying float warmth; varying float glow; uniform float time; uniform float pixel; uniform vec2 mouse; uniform vec2 trail; uniform float strength; uniform float aspect;
+ void main(){
+ vec3 p=position; p.x+=sin(p.y*4.+time*.75)*.009; p.z+=cos(p.x*5.+p.y*3.+time*.8)*.019;
+ vec4 mv=modelViewMatrix*vec4(p,1.);vec4 clip=projectionMatrix*mv;vec2 ndc=clip.xy/clip.w;
+ vec2 d=(ndc-mouse)*vec2(aspect,1.);vec2 td=(ndc-trail)*vec2(aspect,1.);
+ float dist=length(d);float influence=(1.-smoothstep(.035,.30,dist))*strength;float wake=(1.-smoothstep(.04,.27,length(td)))*strength;
+ vec2 direction=d/(dist+.025);float ripple=sin(dist*54.-time*8.+tone*4.)*.035;
+ mv.xy+=direction*(.40*influence+ripple*influence)+vec2(-direction.y,direction.x)*wake*.085;
+ mv.z+=influence*(.40+tone*.22)+wake*.10;
+ gl_Position=projectionMatrix*mv;gl_PointSize=clamp((7.2+tone*6.+influence*5.)*pixel/-mv.z,.9,3.9);lightness=tone;warmth=warm;glow=influence*.8+wake*.2;
+ }`,
+ fragmentShader:`varying float lightness;varying float warmth;varying float glow;void main(){float r=length(gl_PointCoord-.5);float a=1.-smoothstep(.17,.5,r);vec3 cool=vec3(.35,.73,.91);vec3 gold=vec3(1.,.69,.38);vec3 c=mix(cool,gold,warmth);c=mix(c,vec3(1.,.96,.88),lightness*.58);c=mix(c,vec3(1.,.82,.55),glow*.82);gl_FragColor=vec4(c*(.42+lightness*.82+glow*.32),a*(.48+.49*lightness));}`}),[]);
  useEffect(()=>{
   let live=true;const im=new Image();
   im.onload=()=>{if(!live)return;const c=document.createElement('canvas');c.width=220;c.height=280;const ctx=c.getContext('2d');if(!ctx)return;
@@ -29,7 +40,10 @@ function PortraitPoints({paused}:{paused:boolean}){
   };im.src=photo;return()=>{live=false}
  },[]);
  useEffect(()=>()=>{geometry?.dispose()},[geometry]);useEffect(()=>()=>mat.dispose(),[mat]);
- useFrame((state,dt)=>{mat.uniforms.time.value=paused?0:state.clock.elapsedTime;mat.uniforms.pixel.value=state.gl.getPixelRatio();if(group.current){const p=paused?0:state.pointer.x;group.current.rotation.y=THREE.MathUtils.damp(group.current.rotation.y,p*.20,5,dt);group.current.rotation.x=THREE.MathUtils.damp(group.current.rotation.x,paused?0:state.pointer.y*.075,5,dt)}});
+ useFrame((state,dt)=>{const k=Math.min(dt,.06);const m=pointer.current;const target=paused?0:m.inside;cursor.x=THREE.MathUtils.damp(cursor.x,m.x,16,k);cursor.y=THREE.MathUtils.damp(cursor.y,m.y,16,k);trail.x=THREE.MathUtils.damp(trail.x,cursor.x,4,k);trail.y=THREE.MathUtils.damp(trail.y,cursor.y,4,k);
+ mat.uniforms.time.value=paused?0:state.clock.elapsedTime;mat.uniforms.pixel.value=state.gl.getPixelRatio();mat.uniforms.mouse.value.copy(cursor);mat.uniforms.trail.value.copy(trail);mat.uniforms.aspect.value=state.size.width/Math.max(1,state.size.height);mat.uniforms.strength.value=THREE.MathUtils.damp(mat.uniforms.strength.value,target,7,k);
+ if(group.current){group.current.rotation.y=THREE.MathUtils.damp(group.current.rotation.y,target*cursor.x*.28,5,k);group.current.rotation.x=THREE.MathUtils.damp(group.current.rotation.x,target*-cursor.y*.10,5,k);group.current.position.x=THREE.MathUtils.damp(group.current.position.x,target*cursor.x*.075,5,k);}
+ });
  return <group ref={group} position={[0,-.02,0]}>{geometry&&<points geometry={geometry} material={mat} frustumCulled={false}/>}</group>
 }
 function Dust(){const geo=useMemo(()=>{const g=new THREE.BufferGeometry();const p=[];let s=91;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};for(let i=0;i<750;i++)p.push((rnd()-.5)*9,(rnd()-.5)*7,-2+rnd()*3);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));return g},[]);const r=useRef<THREE.Points>(null);useFrame((s)=>{if(r.current)r.current.rotation.y=Math.sin(s.clock.elapsedTime*.08)*.1});useEffect(()=>()=>geo.dispose(),[geo]);return <points ref={r} geometry={geo}><pointsMaterial color="#ecc18d" size={.019} opacity={.45} transparent depthWrite={false}/></points>}
@@ -49,11 +63,11 @@ function Frame({src,z,side}:{src:string;z:number;side:number}){
  </group>
 }
 function Room({progress}:{progress:number}){
- const camera=useThree(s=>s.camera);const target=useMemo(()=>new THREE.Vector3(),[]);
+ const camera=useThree(s=>s.camera);const target=useMemo(()=>new THREE.Vector3(0,1.8,-1),[]);const look=useMemo(()=>new THREE.Vector3(),[]);
  const wallMaterial=useMemo(()=>new THREE.MeshStandardMaterial({color:'#172b35',roughness:.86,metalness:.08}),[]);
  const floorMaterial=useMemo(()=>new THREE.MeshStandardMaterial({color:'#17252e',roughness:.58,metalness:.25}),[]);
  const n=Math.min(2,Math.max(0,progress*3));const z=1.4-n*6.5;
- useFrame((_,dt)=>{const side=Math.floor(n+.5)%2===0?-1:1;const cx=side*.45;camera.position.x=THREE.MathUtils.damp(camera.position.x,cx,3.5,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,z+2.9,3.5,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,1.72,3.5,dt);target.set(side*3.2,1.8,z-2.5);camera.lookAt(target)});
+ useFrame((_,dt)=>{const side=Math.floor(n+.5)%2===0?-1:1;const cx=side*.45;camera.position.x=THREE.MathUtils.damp(camera.position.x,cx,3.5,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,z+2.9,3.5,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,1.72,3.5,dt);look.set(side*3.2,1.8,z-2.5);target.lerp(look,1-Math.exp(-dt*3.2));camera.lookAt(target)});
  return <>
  <ambientLight intensity={.75}/><hemisphereLight args={['#8ec6e2','#402719',1.6]}/>
  <fog attach="fog" args={['#09161f',10,29]}/>

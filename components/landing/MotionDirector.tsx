@@ -5,7 +5,7 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import styles from './MotionDirector.module.css';
 
 export default function MotionDirector(){
- const layer=useRef<HTMLDivElement>(null);
+ const layer=useRef<HTMLDivElement>(null);const cursor=useRef<HTMLDivElement>(null);const label=useRef<HTMLSpanElement>(null);
  const [chapter,setChapter]=useState('01');
  useEffect(()=>{
   const root=document.getElementById('home');if(!root)return;
@@ -35,9 +35,18 @@ export default function MotionDirector(){
    if(layer.current)gsap.to(layer.current,{'--travel':1,ease:'none',scrollTrigger:{trigger:root,start:'top top',end:'bottom bottom',scrub:1}});
   },root);
   const observer=new ResizeObserver(()=>ScrollTrigger.refresh());observer.observe(root);
-  return()=>{observer.disconnect();ctx.revert()};
+  let detach=()=>{};
+  if(matchMedia('(pointer:fine) and (min-width:850px)').matches&&cursor.current){
+   const node=cursor.current;const x=gsap.quickTo(node,'x',{duration:.28,ease:'power3.out'}),y=gsap.quickTo(node,'y',{duration:.28,ease:'power3.out'});
+   const move=(e:PointerEvent)=>{x(e.clientX);y(e.clientY);node.style.opacity='1';const target=e.target instanceof Element?e.target:null;const portrait=target?.closest('[class*="portraitCanvas"]');const interactive=target?.closest('a,button,summary,input,select');const mode=portrait?'portrait':interactive?'action':'idle';if(node.dataset.mode!==mode){node.dataset.mode=mode;if(label.current)label.current.textContent=portrait?'FIELD':interactive?'':'';
+   }};
+   const leave=()=>{node.style.opacity='0'};const press=()=>node.classList.add(styles.pressed);const release=()=>node.classList.remove(styles.pressed);
+   window.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerleave',leave);window.addEventListener('pointerdown',press);window.addEventListener('pointerup',release);window.addEventListener('blur',leave);
+   detach=()=>{window.removeEventListener('pointermove',move);document.removeEventListener('pointerleave',leave);window.removeEventListener('pointerdown',press);window.removeEventListener('pointerup',release);window.removeEventListener('blur',leave);gsap.killTweensOf(node)};
+  }
+  return()=>{detach();observer.disconnect();ctx.revert()};
  },[]);
- return <div className={styles.director} ref={layer} aria-hidden="true"><div className={styles.grain}/><div className={styles.sweep}/><div className={styles.chapter}><span/> CH. {chapter}</div></div>
+ return <><div className={styles.director} ref={layer} aria-hidden="true"><div className={styles.grain}/><div className={styles.sweep}/><div className={styles.chapter}><span/> CH. {chapter}</div></div><div className={styles.cursor} ref={cursor} aria-hidden="true" data-mode="idle"><div/><span ref={label}/></div></>
 }
 
 export function Interlude(){return <div className={styles.interlude} aria-label="Engineering disciplines"><div className={styles.track}>{[0,1].map(i=><div key={i} aria-hidden={i===1}><span>Intelligence</span><i/> <span>Perception</span><i/> <span>Data</span><i/> <span>Execution</span><i/> <span>Research</span><i/></div>)}</div></div>}
