@@ -4,13 +4,20 @@
     "src": "/evidence/captures/fin-landing.jpg",
     "title": "FinPilot AI — public landing page",
     "source": "https://finpilot.pranavdeokar.in/",
-    "capturedAt": "2026-12-16T16:53:55.919Z"
+    "capturedAt": "2026-12-16T17:18:09.102Z"
   },
   {
     "id": "atom",
     "src": "/evidence/captures/atom-landing.jpg",
     "title": "AtomQuest — public sign-in / product introduction",
     "source": "https://atom-quest-goal-intelligence-platfo.vercel.app/",
-    "capturedAt": "2026-12-16T16:53:58.513Z"
+    "capturedAt": "2026-12-16T17:18:12.264Z"
+  },
+  {
+    "id": "grid",
+    "src": "/evidence/captures/grid-landing.jpg",
+    "title": "Transformer Monitoring — original React landing page rendered from source",
+    "source": "https://github.com/pranav-deokar/transformer-fault-prediction",
+    "capturedAt": "2026-12-16T17:18:15.178Z"
   }
 ]
