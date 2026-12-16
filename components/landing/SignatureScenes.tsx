@@ -41,7 +41,7 @@ const artwork=[
  {src:'/evidence/aquasweep-rear.webp',label:'AquaSweep: rear deck'}
 ];
 function Frame({src,z,side}:{src:string;z:number;side:number}){
- const tex=useTexture(src);tex.colorSpace=THREE.SRGBColorSpace;const aspect=tex.image.width/tex.image.height;const h=aspect<1?2.6:2.1;const w=Math.min(3.5,h*aspect);
+ const tex=useTexture(src);tex.colorSpace=THREE.SRGBColorSpace;const img=tex.image as HTMLImageElement | undefined;const aspect=(img?.naturalWidth || img?.width || 1)/(img?.naturalHeight || img?.height || 1);const h=aspect<1?2.6:2.1;const w=Math.min(3.5,h*aspect);
  return <group position={[side*3.95,1.85,z]} rotation={[0,side===1?-Math.PI/2:Math.PI/2,0]}>
  <mesh position={[0,0,-.035]}><boxGeometry args={[w+.18,h+.18,.13]}/><meshStandardMaterial color="#8f582e" metalness={.65} roughness={.36}/></mesh>
  <mesh><planeGeometry args={[w,h]}/><meshBasicMaterial map={tex} toneMapped={false}/></mesh>
