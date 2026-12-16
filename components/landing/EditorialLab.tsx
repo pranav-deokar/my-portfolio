@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ArrowDown, Github, Linkedin, Mail, Menu, X, ChevronRight } from 'lucide-react';
 import styles from './EditorialLab.module.css';
 import { GithubLab } from './Atmosphere';
-import { SignaturePortrait } from './Signature';
 import { ResumeMenu, Opening, Credentials } from './Cinema';
 import { EngineeringJourney, SpatialHall, ProjectWalk, SkillMap } from './Immersive';
 import GithubActivity from './GithubActivity';
@@ -23,13 +22,19 @@ export default function EditorialLab(){
  const [data,setData]=useState<Record<string,Item[]>>({});const [menu,setMenu]=useState(false);const [progress,setProgress]=useState(0);
  useEffect(()=>{const ac=new AbortController();const names=['projects','research','certificates','achievements','socials'];Promise.all(names.map(async name=>{try{const res=await fetch('/api/'+name,{signal:ac.signal});const arr=await res.json();return [name,Array.isArray(arr)?arr:[]] as const}catch{return [name,[]] as const}})).then(entries=>{if(!ac.signal.aborted)setData(Object.fromEntries(entries))});return()=>ac.abort()},[]);
  useEffect(()=>{const update=()=>setProgress(window.scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight));window.addEventListener('scroll',update,{passive:true});update();return()=>window.removeEventListener('scroll',update)},[]);
- const links=[['domains','Practice'],['about','About'],['work','Work'],['research','Research'],['experience','Record'],['skills','Skills'],['credentials','Credentials'],['github','GitHub'],['contact','Contact']];
+ const links=[['work','Work'],['about','About'],['research','Research'],['experience','Experience'],['github','GitHub'],['contact','Contact']];
  return <main className={styles.lab} id="home">
  <Opening/>
  <a className={styles.skip} href="#work">Skip to work</a>
  <div className={styles.progress} style={{transform:'scaleX('+progress+')'}}/>
  <header className={styles.nav}><a className={styles.brand} href="#home">PD<span>.</span></a><nav className={menu?styles.open:styles.navLinks} aria-label="Main navigation">{links.map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</nav><ResumeMenu/><button className={styles.menu} onClick={()=>setMenu(!menu)} aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu}>{menu?<X/>:<Menu/>}</button></header>
- <section className={styles.hero}><div className={styles.heroCopy}><div className={styles.eyebrow}><i/> AVAILABLE FOR 2027 ENGINEERING ROLES</div><h1>Pranav<br/>Deokar<span>.</span></h1><h2>I build systems that <em>think and act.</em></h2><p>AI-native software, data architecture and edge intelligence. From a research idea to a working system.</p><div className={styles.actions}><a className={styles.primary} href="#work">Explore selected work <ArrowDown size={18}/></a><a href={gh} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16}/></a></div></div><div className={styles.heroVisual}><span className={styles.heroGhost} aria-hidden="true">PD<br/>2027</span><SignaturePortrait/></div><div className={styles.heroFooter}><span>COMPUTER ENGINEERING / AI & ML HONOURS</span><span>8.98 / 10 CGPA</span><span>1 REGISTERED INDUSTRIAL DESIGN</span><span>INDIA · CLASS OF 2027</span></div></section>
+ <section className={styles.filmHero} aria-label="Introduction">
+ <div className={styles.filmBackdrop} aria-hidden="true"><div className={styles.filmPhoto}/><div className={styles.filmGrade}/><div className={styles.filmLight}/><div className={styles.filmGrain}/></div>
+ <div className={styles.filmTop}><span>PRANAV DEOKAR <i/> INDEPENDENT ENGINEERING PORTFOLIO</span><span>INDIA / 2027</span></div>
+ <div className={styles.filmCopy}><div className={styles.filmRole}>AI / ML &nbsp; · &nbsp; SOFTWARE &nbsp; · &nbsp; DATA</div><h1>Engineering<br/>with <em>purpose.</em></h1><p>I'm Pranav Deokar, a computer engineering student building intelligent software, reliable data systems and edge AI.</p><div className={styles.filmActions}><a href="#work">Explore my work <ArrowUpRight size={20}/></a><a href={gh} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16}/></a></div></div>
+ <div className={styles.filmIdentity}><span>01 / PERSONAL PROFILE</span><strong>Pranav Deokar</strong><small>Computer Engineering · AI/ML Honours</small></div>
+ <div className={styles.filmBottom}><div><span>8.98 / 10</span><small>ACADEMIC RECORD</small></div><div><span>ICIP 2027</span><small>RESEARCH ACCEPTANCE</small></div><div><span>512756-001</span><small>REGISTERED DESIGN</small></div><a href="#domains" aria-label="Scroll to engineering practice"><ArrowDown size={22}/></a></div>
+ </section>
  <EngineeringJourney/>
  <SpatialHall/>
  <ProjectWalk projects={projects} items={data.projects||[]}/>
