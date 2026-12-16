@@ -22,9 +22,9 @@ try{
   await shot(page,name+'-work');
   for(const [i,id] of ['aqua','fin','grid','atom'].entries()){
    const nav=page.getByRole('navigation',{name:'Choose project'});await nav.getByRole('button').nth(i).click();await page.waitForTimeout(1300);
-   const panel=page.locator('#project-'+id);check(name+' '+id+' visible',await panel.evaluate(el=>{const r=el.getBoundingClientRect();return r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight}));
+   const panel=page.locator('#project-'+id);check(name+' '+id+' visible',await panel.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-2&&r.right<=innerWidth+2&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility==='visible'}));
    const imgs=panel.locator('img');if(await imgs.count())check(name+' '+id+' evidence loaded',await imgs.first().evaluate(img=>img.complete&&img.naturalWidth>0));
-   if(name==='desktop'&&i===1)await shot(page,'desktop-finpilot');
+   check(name+' '+id+' one active panel',await page.locator('[data-film-panel][data-current=true]').count()===1);if(i===1||i===3)await shot(page,name+'-'+id);
   }
   await page.evaluate(()=>document.getElementById('research').scrollIntoView({behavior:'instant'}));await page.waitForTimeout(400);await page.getByRole('button',{name:/Recall/}).click();check(name+' metric interaction',await page.getByRole('button',{name:/Recall/}).getAttribute('aria-pressed')==='true');await shot(page,name+'-research');
   check(name+' no runtime errors',errors.length===0,errors.join(' | '));report.errors.push(...errors);await page.close();
