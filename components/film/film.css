@@ -380,6 +380,17 @@ html { background: #05060a; }
 .pf section[data-scene]:not(#home)::before { content: ''; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; z-index: 2; background: linear-gradient(90deg, var(--gold), transparent 70%); transform: scaleX(var(--enter, 0)); transform-origin: left; }
 .pf section[data-scene]:not(#home) { position: relative; }
 
+/* ───────── panels that rise, expand and cover ───────── */
+.pf #research, .pf #stack, .pf #evidence {
+  margin-inline: calc((1 - var(--enter, 0)) * 4.5vw);
+  border-radius: calc((1 - var(--enter, 0)) * 44px);
+  background: rgba(11, 10, 9, 0.72);
+}
+.pf #capabilities { margin-top: -70svh; z-index: 3; border-radius: 44px 44px 0 0; background: linear-gradient(rgba(11, 10, 9, 0.94), rgba(11, 10, 9, 0.8)); box-shadow: 0 -40px 90px rgba(0, 0, 0, 0.55); }
+.pf #code { z-index: 2; background: var(--ink); border-radius: 0 0 44px 44px; }
+.contact-curtain { position: relative; height: 100svh; clip-path: inset(0); }
+.pf #contact { position: fixed; left: 0; right: 0; bottom: 0; height: 100svh; overflow: hidden; }
+
 /* ───────── responsive ───────── */
 @media (max-width: 1100px) {
   .cap { grid-template-columns: 56px 1fr 1fr; }

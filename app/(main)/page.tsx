@@ -15,8 +15,8 @@ export default function HomePage() {
   return (
     <Film>
       <Hero />
-      <Marquee words={['Perception', 'Reasoning', 'Data', 'Software', 'Edge']} />
       <Capabilities />
+      <Marquee words={['Perception', 'Reasoning', 'Data', 'Software', 'Edge']} />
       <Work />
       <Marquee flip words={['AquaSweep', 'FinPilot AI', 'Transformer', 'AtomQuest']} />
       <Research />
@@ -24,8 +24,8 @@ export default function HomePage() {
       <Marquee words={['Build', 'Measure', 'Ship', 'Repeat']} />
       <Stack />
       <Evidence />
-      <Code />
       <Marquee flip words={['Let’s build something', 'Say hello']} />
+      <Code />
       <Contact />
       <Lightbox />
     </Film>

@@ -18,6 +18,7 @@ export default function Contact() {
   const extra = (data.socials || []).filter((s) => s.visible !== false && safe(s.url) && !['github', 'linkedin', 'email', 'mail'].includes((s.platform || '').toLowerCase()));
 
   return (
+    <div className="contact-curtain">
     <footer id="contact" className="contact" data-scene data-tone="gold">
       <div className="wrap">
         <p className="eyebrow" data-split="lines">08 · Contact</p>
@@ -56,5 +57,6 @@ export default function Contact() {
         </div>
       </div>
     </footer>
+    </div>
   );
 }
