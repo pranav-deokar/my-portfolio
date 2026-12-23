@@ -42,3 +42,5 @@
 /* Keep the workstation in the foreground; the introduction should support
    the composition rather than cover half the scene. */
 @media(min-width:901px){.heroCopy{width:min(33%,435px);top:124px}.hero h1{font-size:clamp(62px,6.2vw,100px);line-height:.91;margin:20px 0 18px}.hero h2{font-size:clamp(29px,3.15vw,47px)}.hero p{font-size:15px;max-width:345px}.hero .facts{gap:18px}.hero .facts b{font-size:21px}.hero .primary{padding:12px 17px}.site[data-chapter="2"] .lightFilm,.site[data-chapter="5"] .lightFilm{background:linear-gradient(90deg,#070e17ef 0%,#070e17b0 29%,#070e1720 53%,transparent 85%),linear-gradient(0deg,#070e17a0,transparent 28%)}}
+
+.monitorPortal svg{display:block;width:100%;height:100%}.heroCopy{opacity:calc(1 - var(--hero-recede))}.site[data-hero-exit="true"] .heroCopy{pointer-events:none;visibility:hidden}@media(max-width:900px){.site[data-hero-exit="true"] .heroCopy{pointer-events:auto;visibility:visible}.heroCopy{opacity:1}}@media(prefers-reduced-motion:reduce){.site[data-hero-exit="true"] .heroCopy{pointer-events:auto;visibility:visible}.heroCopy{opacity:1}}
