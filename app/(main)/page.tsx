@@ -1,2 +1,2 @@
-import EngineeringStudio from '@/components/landing/EngineeringStudio';
-export default function HomePage(){return <EngineeringStudio/>;}
+import ScrollStudio from '@/components/landing/ScrollStudio';
+export default function HomePage(){return <ScrollStudio/>;}
