@@ -39,7 +39,7 @@ void main(){
   float r=length(d);
   float ang=atan(d.y,d.x);
   float rays=pow(max(0.,sin(ang*9.+f1*3.+uTime*.07)*.5+.5),3.)*.55+pow(max(0.,sin(ang*21.-f2*4.)*.5+.5),4.)*.25;
-  col+=uA*exp(-r*1.5)*(.2+rays*.55*fog+fog*.18)*uLightK;
+  col+=uA*exp(-r*1.5)*(.1+rays*.06*fog+fog*.1)*uLightK;
   col+=uA*exp(-r*5.)*.35*uLightK;
 
   float floorGlow=exp(-pow((uv.y-.04)*3.2,2.))*clamp(1.-uScroll*3.,0.,1.);

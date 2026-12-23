@@ -100,7 +100,6 @@ export default function Film({ children }: { children: ReactNode }) {
     const boot = async () => {
       if (!stage) return;
       try {
-        await stage.buildHero();
         const imgs = Array.from(el.querySelectorAll<HTMLImageElement>('img[data-gl]'));
         await Promise.all(
           imgs.map((img) =>
