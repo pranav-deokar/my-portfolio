@@ -38,3 +38,7 @@
 .site[data-chapter="3"] .lightFilm{background:linear-gradient(90deg,#08111af2 0%,#08111ae0 27%,#08111a40 55%,transparent 80%)}
 @media(max-width:900px){.monitorPortal{display:none}.stage .roomDim{opacity:0}.heroCopy{opacity:1;transform:none}.heroHint{opacity:1}.project{min-height:0!important;padding-top:65px!important}.project:nth-of-type(3) .projectGrid,.project:nth-of-type(5) .projectGrid{grid-template-columns:1fr}.project:nth-of-type(3) .screen,.project:nth-of-type(5) .screen,.project:nth-of-type(3) .projectCopy,.project:nth-of-type(5) .projectCopy{grid-column:auto;grid-row:auto;transform:none}.bookChapter .bookCopy{background:none;padding-right:0}.prototypeStrip img{width:66px;height:54px}}
 @media(prefers-reduced-motion:reduce){.heroCopy{opacity:1;transform:none}.monitorPortal{display:none}.project{min-height:0!important}.project:nth-of-type(3) .screen,.project:nth-of-type(5) .screen{transform:none}}
+
+/* Keep the workstation in the foreground; the introduction should support
+   the composition rather than cover half the scene. */
+@media(min-width:901px){.heroCopy{width:min(33%,435px);top:124px}.hero h1{font-size:clamp(62px,6.2vw,100px);line-height:.91;margin:20px 0 18px}.hero h2{font-size:clamp(29px,3.15vw,47px)}.hero p{font-size:15px;max-width:345px}.hero .facts{gap:18px}.hero .facts b{font-size:21px}.hero .primary{padding:12px 17px}.site[data-chapter="2"] .lightFilm,.site[data-chapter="5"] .lightFilm{background:linear-gradient(90deg,#070e17ef 0%,#070e17b0 29%,#070e1720 53%,transparent 85%),linear-gradient(0deg,#070e17a0,transparent 28%)}}
