@@ -1,57 +1,37 @@
-import type { Metadata } from 'next';
-import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/fraunces/index.css';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/jetbrains-mono/400.css';
 import '@/styles/globals.css';
-import { Analytics } from "@vercel/analytics/react"
-const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
+import { Analytics } from '@vercel/analytics/react';
 
 export const metadata: Metadata = {
-  title: 'Pranav Deokar | Intelligence, engineered.',
-  description: 'Final-year Computer Engineering student (AI/ML Honours) building AI systems, data analytics and software. CGPA: 8.98/10.',
-  keywords: [
-    'Pranav Deokar',
-    'Full-Stack Developer',
-    'AI/ML Engineer',
-    'Computer Science',
-    'React Developer',
-    'Next.js',
-    'Python',
-    'JavaScript',
-    'Machine Learning',
-    'Web Development',
-  ],
+  metadataBase: new URL('https://pranavdeokar.in'),
+  title: 'Pranav Deokar | Computer engineer, AI/ML and intelligent software',
+  description:
+    'Computer engineer (B.Tech, AI/ML Honours) building edge AI, agentic software and data-driven systems. AquaSweep, FinPilot AI, transformer fault prediction and AtomQuest.',
+  keywords: ['Pranav Deokar', 'AI/ML engineer', 'data engineering', 'analytics engineering', 'computer vision', 'agentic AI', 'Next.js', 'Python'],
   authors: [{ name: 'Pranav Balasaheb Deokar' }],
   openGraph: {
-    title: 'Pranav Deokar | AI, Data & Software',
-    description: 'AI/ML, data analytics, applied research and AI-native software engineering.',
+    title: 'Pranav Deokar | Computer engineer',
+    description: 'Edge AI, agentic software and data-driven systems.',
     type: 'website',
     locale: 'en_US',
+    url: 'https://pranavdeokar.in',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Pranav Deokar | AI, Data & Software',
-    description: 'AI/ML, data analytics, applied research and AI-native software engineering.',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  icons: {
-    icon: "/favicon.png",
-  },
+  twitter: { card: 'summary_large_image', title: 'Pranav Deokar | Computer engineer', description: 'Edge AI, agentic software and data-driven systems.' },
+  robots: { index: true, follow: true },
+  icons: { icon: '/favicon.png' },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = { themeColor: '#05060a', colorScheme: 'dark' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+      <body>
         {children}
-         <Analytics />
+        <Analytics />
       </body>
     </html>
   );
