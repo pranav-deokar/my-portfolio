@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "assets": {
+    "desk": {
+      "source": "https://tevy.dev/models/office-desk/v2/lod0.glb",
+      "bytes": 404904,
+      "sha256": "38f07e25dd2203823b25746d7761b0155c87a0049637beda513d11e023fda1ef",
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "nodes": [
+        "office-desk_mesh",
+        "screen",
+        "office-desk"
+      ]
+    },
+    "bookshelf": {
+      "source": "https://tevy.dev/models/bookshelf/v1/lod0.glb",
+      "bytes": 943552,
+      "sha256": "f844243be4969ba8e918601e6d6899556dd4c1143714aa713a68a2b0219200bf",
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "nodes": [
+        "bookshelf_lod0"
+      ]
+    },
+    "plant": {
+      "source": "https://tevy.dev/models/potted-houseplant/v1/lod0.glb",
+      "bytes": 889512,
+      "sha256": "7710c5725a9c2c0001e9ea3422d02d76afe5b7f0f0bc96695d9a89e7c4a5e2cf",
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "nodes": [
+        "leaves",
+        "potted-houseplant_mesh",
+        "potted-houseplant"
+      ]
+    },
+    "books": {
+      "source": "https://tevy.dev/models/lying-book-stack/v1/lod0.glb",
+      "bytes": 123264,
+      "sha256": "8a86021e385682ab461aa4ed5e337281b0a68d4fcbf3bb0c720e44866b02b17c",
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "nodes": [
+        "books_stack"
+      ]
+    }
+  }
+}
