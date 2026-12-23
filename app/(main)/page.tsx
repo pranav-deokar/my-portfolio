@@ -1,2 +1,2 @@
-import BeyondCode from '@/components/landing/BeyondCode';
-export default function HomePage(){return <BeyondCode/>;}
+import EngineeringStudio from '@/components/landing/EngineeringStudio';
+export default function HomePage(){return <EngineeringStudio/>;}
