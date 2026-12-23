@@ -5,7 +5,7 @@ import { safe } from '../data/util';
 
 type Day = { date: string; level: number };
 type Activity = { calendar: Day[] | null; commits: { repo: string; sha: string; url: string; message: string; date: string }[] };
-const levels = ['rgba(236,230,218,.07)', '#3a3023', '#6b5a40', '#b99d72', '#e9dcc4'];
+const levels = ['rgba(236,230,218,.07)', '#5b4426', '#9a6f37', '#d9a35b', '#f4d9a6'];
 
 export default function Code() {
   const [a, setA] = useState<Activity | null>(null);

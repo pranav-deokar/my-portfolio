@@ -67,6 +67,17 @@ export function direct(root: HTMLElement, lenis: Lenis | null, stage: Stage | nu
       });
     }
 
+    // ---------- chapter curtains: a hairline draws across as each chapter arrives ----------
+    root.querySelectorAll<HTMLElement>('section[data-scene]:not(#home)').forEach((sec) => {
+      ScrollTrigger.create({
+        trigger: sec,
+        start: 'top 92%',
+        end: 'top 35%',
+        scrub: true,
+        onUpdate: (s) => sec.style.setProperty('--enter', String(s.progress)),
+      });
+    });
+
     // ---------- hero exit ----------
     const hero = root.querySelector<HTMLElement>('#home');
     if (hero) {
