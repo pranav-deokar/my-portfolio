@@ -1,119 +1,173 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { identity } from '../data/content';
+import { motion } from '../motion/store';
 
-const words = ['Pranav', 'Deokar'];
+const BG = '#0b0a09';
+const BONE = '#ece5d8';
+const BRASS = '#cdb48a';
 
-/** Quiet network drawn on a 2D canvas: drifting nodes, hairline links, gentle pull toward the pointer. */
-function useNetwork(ref: React.RefObject<HTMLCanvasElement>) {
+/** Hero: huge type drawn into the scene, with a thick glass lens that refracts it. */
+function useLens(host: React.RefObject<HTMLDivElement>, onOk: () => void) {
   useEffect(() => {
-    const cv = ref.current;
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
+    const el = host.current;
+    if (!el) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    } catch { return; }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, raf = 0, dpr = 1;
-    const mouse = { x: -9999, y: -9999, on: false };
-    type N = { x: number; y: number; vx: number; vy: number; r: number };
-    let nodes: N[] = [];
-    const size = () => {
-      const r = cv.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = r.width; h = r.height;
-      cv.width = w * dpr; cv.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(70, Math.max(26, (w * h) / 22000)));
-      nodes = Array.from({ length: count }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.18, vy: (Math.random() - 0.5) * 0.18, r: Math.random() * 1.2 + 0.6,
-      }));
-    };
-    const link = Math.min(190, Math.max(120, 0));
+    renderer.setClearColor(BG);
+    el.appendChild(renderer.domElement);
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+    renderer.domElement.className = 'hero-gl';
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+    cam.position.z = 9;
+
+    /* type plane, fills the view so the glass has something opaque to refract */
+    const tex = new THREE.CanvasTexture(document.createElement('canvas'));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const uni = { uTex: { value: tex }, uP: { value: 0 }, uBg: { value: new THREE.Color(BG) } };
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.ShaderMaterial({
+        uniforms: uni,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        fragmentShader: `varying vec2 vUv; uniform sampler2D uTex; uniform float uP; uniform vec3 uBg;
+          void main(){
+            vec4 t = texture2D(uTex, vUv);
+            float m = 1. - smoothstep(uP - .35, uP, (1. - vUv.y) * .9 + vUv.x * .12);
+            vec3 c = mix(uBg, t.rgb, clamp(m, 0., 1.));
+            gl_FragColor = vec4(c, 1.);
+            #include <colorspace_fragment>
+          }`,
+        toneMapped: false,
+      }),
+    );
+    plane.position.z = -2;
+    scene.add(plane);
+
+    /* the lens */
+    const geo = new THREE.TorusGeometry(1, 0.46, 96, 220);
+    const lu = { uTex: { value: tex }, uRes: { value: new THREE.Vector2(1, 1) }, uBrass: { value: new THREE.Color(BRASS) }, uBg: { value: new THREE.Color(BG) }, uP: uni.uP };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: lu,
+      vertexShader: `varying vec3 vN; varying vec3 vV;
+        void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vN; varying vec3 vV; uniform sampler2D uTex; uniform vec2 uRes; uniform vec3 uBrass; uniform vec3 uBg; uniform float uP;
+        vec3 srgb(vec3 c){ return pow(c, vec3(1./2.2)); }
+        float sweep(vec2 uv){ return 1. - smoothstep(uP - .35, uP, (1. - uv.y) * .9 + uv.x * .12); }
+        vec3 tx(vec2 uv){ vec3 t = texture2D(uTex, uv).rgb; return mix(uBg, t, sweep(uv)); }
+        void main(){
+          vec3 n = normalize(vN); vec3 v = normalize(vV);
+          vec2 suv = gl_FragCoord.xy / uRes;
+          float f = pow(1. - max(dot(n, v), 0.), 2.4);
+          vec2 off = -n.xy * (.05 + f * .035);
+          vec3 col = vec3(tx(suv + off * 1.00).r, tx(suv + off * 1.018).g, tx(suv + off * 1.036).b);
+          col = col * .9 + vec3(.075, .068, .058) + (n.y * .5 + .5) * vec3(.05, .045, .04);
+          vec3 l = normalize(vec3(.5, .7, .6));
+          float sp = pow(max(dot(reflect(-l, n), v), 0.), 60.);
+          float sp2 = pow(max(dot(reflect(-normalize(vec3(-.6,-.2,.5)), n), v), 0.), 40.);
+          col += uBrass * f * .55 + vec3(1.) * sp * .9 + uBrass * sp2 * .4;
+          col = mix(col, uBg, f * .15);
+          gl_FragColor = vec4(col, 1.);
+        }`,
+    });
+    const lens = new THREE.Mesh(geo, mat);
+    scene.add(lens);
+
+    let W = 1, H = 1, scaleK = 1;
     const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      const L = Math.max(130, Math.min(200, w * 0.14));
-      for (const n of nodes) {
-        if (!reduced) {
-          n.x += n.vx; n.y += n.vy;
-          if (n.x < -20) n.x = w + 20; else if (n.x > w + 20) n.x = -20;
-          if (n.y < -20) n.y = h + 20; else if (n.y > h + 20) n.y = -20;
-          if (mouse.on) {
-            const dx = mouse.x - n.x, dy = mouse.y - n.y, d = Math.hypot(dx, dy);
-            if (d < 240 && d > 1) { n.x += (dx / d) * 0.25; n.y += (dy / d) * 0.25; }
-          }
-        }
-      }
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < L) {
-            const mx = (a.x + b.x) / 2 - mouse.x, my = (a.y + b.y) / 2 - mouse.y;
-            const near = mouse.on ? Math.max(0, 1 - Math.hypot(mx, my) / 260) : 0;
-            ctx.strokeStyle = `rgba(160,190,210,${(1 - d / L) * (0.17 + near * 0.35)})`;
-            ctx.lineWidth = 0.7;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          }
-        }
-      }
-      for (const n of nodes) {
-        const near = mouse.on ? Math.max(0, 1 - Math.hypot(n.x - mouse.x, n.y - mouse.y) / 220) : 0;
-        ctx.fillStyle = `rgba(200,220,235,${0.42 + near * 0.6})`;
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r + near * 1.4, 0, 6.283); ctx.fill();
-      }
-      raf = requestAnimationFrame(draw);
+      const c = tex.image as HTMLCanvasElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      const g = c.getContext('2d')!;
+      g.scale(dpr, dpr);
+      g.fillStyle = BG; g.fillRect(0, 0, W, H);
+      const fs = Math.max(64, Math.min(W * 0.145, 270));
+      g.font = `300 ${fs}px "Fraunces Variable", "Iowan Old Style", Georgia, serif`;
+      g.textBaseline = 'alphabetic';
+      const left = W > 900 ? Math.max(24, W * 0.044) : 20;
+      const top = H * 0.5;
+      g.fillStyle = BONE;
+      g.fillText('Pranav', left - fs * 0.02, top - fs * 0.02);
+      g.fillStyle = BRASS;
+      g.fillText('Deokar', left + fs * (W > 900 ? 0.55 : 0.25), top + fs * 0.86);
+      tex.needsUpdate = true;
     };
-    const move = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = mouse.y > -50 && mouse.y < r.height + 50; };
-    size(); draw();
-    window.addEventListener('resize', size);
+    const size = () => {
+      const r = el.getBoundingClientRect();
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setSize(W, H, false);
+      const db = renderer.getDrawingBufferSize(new THREE.Vector2()); lu.uRes.value.copy(db);
+      cam.aspect = W / H; cam.updateProjectionMatrix();
+      const vh = 2 * Math.tan((cam.fov * Math.PI) / 360) * (cam.position.z - plane.position.z);
+      plane.scale.set(vh * cam.aspect, vh, 1);
+      scaleK = Math.min(1.25, Math.max(0.62, (W / H) * 0.62));
+      draw();
+    };
+    const ready = document.fonts?.load ? document.fonts.load('300 120px "Fraunces Variable"').catch(() => null) : Promise.resolve(null);
+    size();
+    ready.then(() => { draw(); });
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+
+    const m = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5 };
+    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); m.x = (e.clientX - r.left) / r.width; m.y = (e.clientY - r.top) / r.height; };
     window.addEventListener('pointermove', move, { passive: true });
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', size); window.removeEventListener('pointermove', move); };
-  }, [ref]);
+
+    let visible = true, raf = 0, t0 = performance.now(), started = false;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
+    io.observe(el);
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      if (!visible) return;
+      const t = (performance.now() - t0) / 1000;
+      m.sx += (m.x - m.sx) * 0.06; m.sy += (m.y - m.sy) * 0.06;
+      if (!started && t > 0.15) { started = true; onOk(); }
+      uni.uP.value = reduced ? 1.6 : Math.min(1.6, Math.max(0, (t - 0.5) * 0.7));
+      const intro = reduced ? 1 : 1 - Math.pow(1 - Math.min(1, t / 2.4), 3);
+      const hero = motion.hero || 0;
+      const spin = reduced ? 0 : t * 0.18;
+      const rest = reduced ? 0 : Math.sin(t * 0.35) * 0.25;
+      lens.position.set(
+        ((W > 900 ? 0.1 : 0) + rest + (m.sx - 0.5) * (W > 900 ? 5.2 : 2.4)) * scaleK,
+        ((W > 900 ? 0.1 : 1.9) - (m.sy - 0.5) * (W > 900 ? 2.4 : 0.8) + hero * 0.9) * scaleK,
+        0,
+      );
+      lens.rotation.set(0.5 + (m.sy - 0.5) * 0.4 + Math.sin(t * 0.3) * 0.12, (m.sx - 0.5) * 0.7 + Math.sin(t * 0.22) * 0.25, spin * 0.5);
+      const s = scaleK * (0.55 + intro * 0.45) * (1 - hero * 0.25);
+      lens.scale.setScalar(s * (W > 900 ? 1.2 : 0.85));
+      renderer.render(scene, cam);
+    };
+    loop();
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      window.removeEventListener('pointermove', move);
+      geo.dispose(); mat.dispose(); tex.dispose(); renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, [host, onOk]);
 }
 
 export default function Hero() {
-  const cv = useRef<HTMLCanvasElement>(null);
-  const name = useRef<HTMLHeadingElement>(null);
-  useNetwork(cv);
+  const host = useRef<HTMLDivElement>(null);
+  const [gl, setGl] = useState(false);
+  useLens(host, () => setGl(true));
 
-  /* letters swell in weight as the pointer passes over them */
-  useEffect(() => {
-    const el = name.current;
-    if (!el || window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const letters = Array.from(el.querySelectorAll<HTMLElement>('.hl'));
-    const cur = letters.map(() => 300), tgt = letters.map(() => 300);
-    let mx = -9999, my = -9999, raf = 0;
-    const move = (e: PointerEvent) => { mx = e.clientX; my = e.clientY; };
-    const tick = () => {
-      letters.forEach((l, i) => {
-        const r = l.getBoundingClientRect();
-        const d = Math.hypot(mx - (r.left + r.width / 2), my - (r.top + r.height / 2));
-        tgt[i] = 300 + Math.max(0, 1 - d / 320) * 330;
-        cur[i] += (tgt[i] - cur[i]) * 0.08;
-        l.style.fontVariationSettings = `'opsz' 144, 'wght' ${cur[i].toFixed(0)}`;
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); };
-  }, []);
-
-  let k = 0;
   return (
-    <section id="home" className="hero" data-scene data-tone="petrol" aria-label="Opening">
-      <canvas ref={cv} className="hero-net" aria-hidden="true" />
+    <section id="home" className={`hero${gl ? ' has-gl' : ''}`} data-scene data-tone="ink" aria-label="Opening">
+      <div className="hero-stage" ref={host} />
       <div className="hero-sticky">
         <p className="eyebrow hero-top">{identity.role} <i /> Kopargaon, India</p>
-        <h1 className="hero-name" ref={name} aria-label="Pranav Deokar">
-          {words.map((wd) => (
-            <span key={wd} className="hw" aria-hidden="true">
-              {wd.split('').map((ch) => (
-                <span className="hm" key={k}><span className="hl" style={{ animationDelay: `${0.25 + k++ * 0.07}s` }}>{ch}</span></span>
-              ))}
-            </span>
-          ))}
+        <h1 className="hero-name" aria-label="Pranav Deokar">
+          <span className="hw">Pranav</span>
+          <span className="hw">Deokar</span>
         </h1>
         <div className="hero-foot">
           <p className="hero-line">Intelligent software and data-driven systems, from vision on a boat to agents that reason over your own documents.</p>
