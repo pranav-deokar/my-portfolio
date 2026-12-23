@@ -1,0 +1,34 @@
+name: Engineering studio browser QA
+on:
+  push:
+    branches: ['portfolio/engineering-studio']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/portfolio/engineering-studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install application and browser
+        run: |
+          npm install --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/studio-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/studio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Start isolated local preview
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+          SUPABASE_SERVICE_ROLE_KEY: local-test-placeholder
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: local-test-placeholder
+          JWT_SECRET: local-test-placeholder
+        run: |
+          npm run dev > "$RUNNER_TEMP/studio-dev.log" 2>&1 &
+          for i in {1..90}; do curl -fsS --max-time 5 http://127.0.0.1:3000/ >/dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/studio-dev.log"
+          exit 1
+      - name: Inspect 3D room and tour
+        run: CAPTURE_HOME="$RUNNER_TEMP/studio-qa" node scripts/verify-studio.mjs
