@@ -4,8 +4,11 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { drawMonitor, drawNotebook, drawRegistry, drawNote, drawCard, preload } from './screens';
-import { timeline } from '../data/content';
+import { timeline, stack } from '../data/content';
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sm = (x: number) => x * x * (3 - 2 * x);
@@ -45,6 +48,10 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.22;
+  let disposed = false;
   scene.background = new THREE.Color('#0a0807');
   scene.fog = new THREE.FogExp2('#0a0807', 0.085);
   const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 40);
@@ -90,16 +97,25 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
   keys.castShadow = true; keys.receiveShadow = true; scene.add(keys);
   mk(new RoundedBoxGeometry(0.09, 0.035, 0.14, 3, 0.03), matte('#2a2522', 0.45), 0.72, 0.02, 0.26);
 
-  /* lamp */
-  const lampMetal = new THREE.MeshStandardMaterial({ color: '#8f5a2c', roughness: 0.35, metalness: 0.85 });
-  mk(new THREE.CylinderGeometry(0.2, 0.23, 0.045, 36), lampMetal, -1.85, 0.022, -0.5);
-  const arm1 = mk(new THREE.CylinderGeometry(0.018, 0.018, 0.95, 12), lampMetal, -1.95, 0.5, -0.5, { rz: 0.22 });
-  const arm2 = mk(new THREE.CylinderGeometry(0.016, 0.016, 0.7, 12), lampMetal, -1.8, 0.98, -0.5, { rz: -1.15 });
-  void arm1; void arm2;
-  const head = mk(new THREE.CylinderGeometry(0.07, 0.24, 0.3, 36, 1, true), new THREE.MeshStandardMaterial({ color: '#b36b2f', roughness: 0.35, metalness: 0.8, side: THREE.DoubleSide }), -1.62, 1.08, -0.5, { rz: -0.5 });
-  void head;
-  const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 20), new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false })); bulbMesh.position.set(-1.64, 1.0, -0.5); scene.add(bulbMesh);
-  spot.position.set(-1.66, 1.0, -0.5);
+  /* lamp: real model, placed once loaded */
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  const place = (url: string, h: number, x: number, y: number, z: number, ry: number, done?: (g: THREE.Group) => void) => {
+    loader.load(url, (gl) => {
+      if (disposed) return;
+      const g = new THREE.Group(), o = gl.scene; g.add(o);
+      const b = new THREE.Box3().setFromObject(o); const k = h / (b.max.y - b.min.y); o.scale.multiplyScalar(k);
+      b.setFromObject(o); o.position.y -= b.min.y; o.position.x -= (b.min.x + b.max.x) / 2; o.position.z -= (b.min.z + b.max.z) / 2;
+      g.position.set(x, y, z); g.rotation.y = ry;
+      g.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      scene.add(g); done?.(g);
+    }, undefined, () => { /* a missing model leaves the room without that prop */ });
+  };
+  place('/models/AnisotropyBarnLamp.glb', 1.15, -1.9, 0, -0.55, 0.5);
+  const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 20), new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false })); bulbMesh.position.set(-1.72, 1.0, -0.42); scene.add(bulbMesh);
+  spot.position.set(-1.72, 1.0, -0.42);
+  let watch: THREE.Group | null = null;
+  place('/models/ChronographWatch.glb', 0.34, -0.45, 0.0, 1.0, 0.0, (g) => { watch = g; g.position.y = 0.0; });
+  place('/models/BoomBox.glb', 0.3, -1.45, 1.57, -1.25, 0.35);
 
   /* mug + steam */
   mk(new THREE.CylinderGeometry(0.1, 0.085, 0.16, 32), matte('#e7ddc9', 0.4), -0.95, 0.08, 0.6);
@@ -126,13 +142,7 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
   [['#6b3b2a', 0.5, 0.07], ['#3d4a3a', 0.46, 0.06], ['#8a6a3a', 0.52, 0.08], ['#2e2a28', 0.44, 0.05]].forEach(([c, w, h], i) => {
     mk(new RoundedBoxGeometry(w as number, h as number, 0.34, 1, 0.01), matte(c as string, 0.7), -2.55 + (i % 2) * 0.03, 0.04 + i * 0.07 + (i > 0 ? 0 : 0), 0.15, { ry: (i - 1.5) * 0.06 });
   });
-  mk(new THREE.CylinderGeometry(0.17, 0.12, 0.26, 28), matte('#b5683f', 0.7), 2.95, 0.13, -0.8);
-  const leafMat = new THREE.MeshStandardMaterial({ color: '#4f6b3e', roughness: 0.6, side: THREE.DoubleSide });
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 11) * Math.PI * 2, leaf = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), leafMat);
-    leaf.scale.set(0.42, 1.2, 0.08); leaf.position.set(2.95 + Math.cos(a) * 0.12, 0.5 + (i % 3) * 0.1, -0.8 + Math.sin(a) * 0.12);
-    leaf.rotation.set(Math.sin(a) * 0.7, -a, Math.cos(a) * 0.7); leaf.castShadow = true; scene.add(leaf);
-  }
+  place('/models/DiffuseTransmissionPlant.glb', 0.95, 2.95, 0, -0.85, 0.8);
 
   /* wall notes: the timeline */
   const notePos: [number, number, number][] = [[1.15, 1.6, 0.05], [1.72, 1.7, -0.06], [2.3, 1.58, 0.04], [1.42, 1.04, -0.05], [2.02, 1.08, 0.06]];
@@ -145,11 +155,21 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
   });
   /* framed print + shelf on the left wall */
   mk(new THREE.BoxGeometry(1.5, 0.035, 0.28), matte('#3a2a1c', 0.6), -1.9, 1.55, -1.3);
-  [['#7a2e2a', 0.07], ['#3d4a3a', 0.06], ['#8a6a3a', 0.08], ['#2e2a28', 0.06], ['#5a4a38', 0.07]].forEach(([c, w], i) => {
-    mk(new THREE.BoxGeometry(w as number, 0.28 + (i % 2) * 0.06, 0.2), matte(c as string, 0.7), -2.45 + i * 0.12, 1.7, -1.3);
+  const spineCols = ['#6b3b2a', '#3d4a3a', '#8a6a3a', '#5a2c3a', '#3a4452', '#6a5a46'];
+  let sx = -2.55;
+  stack.forEach((grp, i) => {
+    const bw = 0.13 + (i % 3) * 0.015, bh = 0.34 + (i % 2) * 0.05;
+    const sp = canvasTex(128, 512, (g) => {
+      g.fillStyle = spineCols[i]; g.fillRect(0, 0, 128, 512);
+      g.fillStyle = 'rgba(236,200,140,.7)'; g.fillRect(0, 40, 128, 3); g.fillRect(0, 470, 128, 3);
+      g.save(); g.translate(64, 256); g.rotate(-Math.PI / 2); g.fillStyle = '#f0e2c4'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '500 44px "Fraunces Variable", Georgia, serif'; g.fillText(grp.group.replace('Infrastructure & edge', 'Edge & infra').replace('LLM & agentic AI', 'LLM & agents'), 0, 0); g.restore();
+    });
+    const plain = new THREE.MeshStandardMaterial({ color: spineCols[i], roughness: 0.75 });
+    const faces = [plain, plain, plain, plain, new THREE.MeshStandardMaterial({ map: sp.t, roughness: 0.7 }), plain];
+    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.2), faces); m.position.set(sx + bw / 2, 1.57 + bh / 2 + 0.002, -1.3); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    sx += bw + 0.012;
   });
-  mk(new THREE.BoxGeometry(0.46, 0.6, 0.03), matte('#c9b48a', 0.5), -1.1, 1.9, -1.42, { shadow: false });
-  mk(new THREE.BoxGeometry(0.38, 0.52, 0.01), matte('#2a2118', 0.9), -1.1, 1.9, -1.4, { shadow: false });
 
   /* contact: phone + card */
   const card = canvasTex(1024, 640, (g) => drawCard(g, 1024, 640));
@@ -179,12 +199,15 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
     [[1.1, 1.3, 1.45], [1.3, 0.0, 0.32]],
     [[2.05, 0.95, 1.15], [2.25, 0.03, -0.08]],
     [[1.75, 1.35, 0.35], [1.72, 1.34, -1.4]],
+    [[-1.7, 1.75, 0.55], [-1.68, 1.72, -1.3]],
+    [[-0.45, 0.42, 1.95], [-0.45, 0.16, 1.0]],
     [[0.05, 0.95, 2.1], [0.2, 0.0, 0.7]],
   ].map(([p, t]) => ({ p: new THREE.Vector3(...(p as [number, number, number])), t: new THREE.Vector3(...(t as [number, number, number])) }));
   const posCurve = new THREE.CatmullRomCurve3(K.map((k) => k.p), false, 'centripetal');
   const tgtCurve = new THREE.CatmullRomCurve3(K.map((k) => k.t), false, 'centripetal');
   const lookAt = new THREE.Vector3();
   let lastProj = -1, lastNb = -1;
+  const wRef = { get: () => watch };
 
   const update: World['update'] = (s, ptr, t) => {
     /* s is 0..1 over the whole pinned run. Seven keyframes with a hold on each */
@@ -202,6 +225,8 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
     if (pq !== lastProj) { lastProj = pq; drawMonitor(mon.g, 1920, 1080, pq); mon.t.needsUpdate = true; }
     const nr = Math.round(cl((seg - 2.5) / 0.8) * 30) / 30;
     if (nr !== lastNb) { lastNb = nr; drawNotebook(nb.g, 1100, 760, nr); nb.t.needsUpdate = true; }
+
+    const wt = wRef.get(); if (wt) { wt.rotation.y = -0.6 + sm(cl((seg - 6.6) / 1.2)) * 2.4 + Math.sin(t * 0.5) * 0.08; }
 
     /* life: lamp flicker, steam, dust */
     const fl = 1 + Math.sin(t * 7.3) * 0.015 + Math.sin(t * 2.1) * 0.02;
@@ -221,7 +246,7 @@ export function createWorld(host: HTMLElement, W: number, H: number): World {
   const resize = (w: number, h: number) => { renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); bloom.setSize(w, h); };
   const dispose = () => {
     scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; (Array.isArray(mt) ? mt : mt ? [mt] : []).forEach((x) => x.dispose()); });
-    composer.dispose(); renderer.dispose(); renderer.domElement.remove();
+    disposed = true; pm.dispose(); composer.dispose(); renderer.dispose(); renderer.domElement.remove();
   };
   resize(W, H);
   return { update, resize, dispose, render: () => composer.render() };

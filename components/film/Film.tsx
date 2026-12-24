@@ -68,6 +68,8 @@ export default function Film({ children }: { children: ReactNode }) {
       motion.pvy = (ny - motion.py) * 0.6 + motion.pvy * 0.4;
       motion.px = nx;
       motion.py = ny;
+      document.documentElement.style.setProperty('--mx', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--my', `${e.clientY}px`);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     cleanups.push(() => window.removeEventListener('pointermove', onMove));

@@ -55,6 +55,7 @@ export default function Contact() {
           <span>{identity.fullName} · Kopargaon, India{time && <> · {time} IST</>}</span>
           <a href="#home">Back to top ↑</a>
         </div>
+        <p className="credits">3D models: Anisotropy Barn Lamp © 2023 Wayfair, LLC (CC BY 4.0) · Chronograph Watch, graphiccompressor via Eric Chadwick (CC BY 4.0) · Diffuse Transmission Plant, Rico Cilliers (CC0) with materials by Eric Chadwick, Darmstadt Graphics Group (CC BY 4.0) · BoomBox, Microsoft (CC0). Via the Khronos glTF Sample Assets.</p>
       </div>
     </footer>
     </div>

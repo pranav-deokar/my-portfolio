@@ -5,12 +5,23 @@ import { motion, clamp } from '../motion/store';
 
 /* the camera holds on six objects; each hold has a caption */
 const caps = [
-  { at: 0.0, k: 'The desk', t: 'Where it gets built.', d: 'A lamp, a screen and a notebook. Everything below is a real project, a real figure or a real date.' },
-  { at: 0.21, k: 'On the monitor', t: 'Four projects.', d: 'AquaSweep, FinPilot AI, transformer fault prediction and AtomQuest, as they actually look.' },
-  { at: 0.5, k: 'In the notebook', t: 'Measured, not claimed.', d: 'Precision 90.53, recall 86, F1 88.21 from the detector’s evaluation. Field trials come next.' },
-  { at: 0.67, k: 'On the shelf', t: 'Registered design.', d: 'Floating waste collection boat, registered 9 August 2026 with the team and guide.' },
-  { at: 0.84, k: 'On the wall', t: 'The path so far.', d: 'B.Tech, ServiceNow, Celebal, the design registration and an accepted paper at ICIP 2027.' },
+  { at: 0.0, k: 'The desk', t: 'Where it gets built.', d: 'A lamp, a screen and a notebook. Everything here is a real project, a real figure or a real date.' },
+  { at: 0.19, k: 'On the monitor', t: 'Four projects.', d: 'AquaSweep, FinPilot AI, transformer fault prediction and AtomQuest, as they actually look.' },
+  { at: 0.375, k: 'In the notebook', t: 'Measured, not claimed.', d: 'Precision 90.53, recall 86, F1 88.21 from the detector’s evaluation. Field trials come next.' },
+  { at: 0.5, k: 'The red book', t: 'Registered design.', d: 'Floating waste collection boat, registered 9 August 2026 with the team and guide.' },
+  { at: 0.625, k: 'On the wall', t: 'The path so far.', d: 'B.Tech, ServiceNow, Celebal, the design registration and an accepted paper at ICIP 2027.' },
+  { at: 0.75, k: 'On the shelf', t: 'The stack.', d: 'Python, SQL, PySpark, Gemini, Next.js, Docker, ESP32 and more, one book per discipline.' },
+  { at: 0.875, k: 'Time well spent', t: 'In numbers.', d: 'Counted from the projects, the evaluation and the transcripts above.' },
   { at: 1.0, k: 'The card', t: 'Say hello.', d: 'pranavdeokar6@gmail.com' },
+];
+
+const stats = [
+  { v: 4, d: 0, l: 'Projects shipped or built' },
+  { v: 90.53, d: 2, l: 'Precision, %' },
+  { v: 88.21, d: 2, l: 'F1 score, %' },
+  { v: 7946, d: 0, l: 'Rows cleaned, Celebal' },
+  { v: 8.98, d: 2, l: 'CGPA, B.Tech' },
+  { v: 25, d: 0, l: 'App pages, FinPilot' },
 ];
 
 export default function World() {
@@ -30,6 +41,8 @@ export default function World() {
     ro.observe(el);
     const capEls = Array.from(sec.querySelectorAll<HTMLElement>('[data-cap]'));
     const bar = sec.querySelector<HTMLElement>('.world-prog i');
+    const statBox = sec.querySelector<HTMLElement>('.world-stats');
+    const statEls = Array.from(sec.querySelectorAll<HTMLElement>('[data-stat]'));
     let vis = false, raf = 0, sp = 0;
     const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; }, { rootMargin: '10% 0px' });
     io.observe(sec);
@@ -45,12 +58,21 @@ export default function World() {
       w.update(sp, { x: ptr.sx, y: ptr.sy }, (performance.now() - t0) / 1000);
       w.render();
       capEls.forEach((n, i) => {
-        const o = clamp(1 - Math.abs(sp - caps[i].at) / 0.075);
+        const o = clamp(1 - Math.abs(sp - caps[i].at) / 0.06);
         n.style.opacity = String(o);
         n.style.transform = `translateY(${(1 - o) * (sp < caps[i].at ? 26 : -26)}px)`;
         n.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
       });
       if (bar) bar.style.transform = `scaleX(${sp})`;
+      if (statBox) {
+        const so = clamp(1 - Math.abs(sp - 0.875) / 0.065);
+        statBox.style.opacity = String(so); statBox.style.transform = `translateY(${(1 - so) * 30}px)`;
+        const k = clamp((sp - 0.82) / 0.05);
+        statEls.forEach((n, i) => {
+          const st = stats[i]; const e = 1 - Math.pow(1 - clamp(k * 1.3 - i * 0.08), 3);
+          n.textContent = (st.v * e).toLocaleString('en-IN', { minimumFractionDigits: st.d, maximumFractionDigits: st.d });
+        });
+      }
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener('pointermove', move); w.dispose(); };
@@ -69,6 +91,9 @@ export default function World() {
             <p>{c.d}</p>
           </div>
         ))}
+        <div className="world-stats" aria-hidden="true">
+          {stats.map((s, i) => (<div key={s.l}><b data-stat>{s.v}</b><span>{s.l}</span></div>))}
+        </div>
         <div className="world-prog" aria-hidden="true"><i /></div>
       </div>
     </section>

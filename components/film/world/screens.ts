@@ -72,8 +72,10 @@ export function drawMonitor(g: CanvasRenderingContext2D, W: number, H: number, p
   const n = projects.length;
   const a = Math.floor(pos), f = pos - a;
   const e = f * f * (3 - 2 * f);
-  slide(g, Math.min(a, n - 1), -e * 220, 1 - e, W, H);
-  if (a + 1 < n && f > 0) slide(g, a + 1, (1 - e) * 220, e, W, H);
+  /* one slide leaves completely before the next arrives, so text never overlaps */
+  const out = 1 - Math.min(1, e * 2), inn = Math.max(0, e * 2 - 1);
+  if (out > 0.01) slide(g, Math.min(a, n - 1), -e * 160, out, W, H);
+  if (a + 1 < n && inn > 0.01) slide(g, a + 1, (1 - e) * 160, inn, W, H);
   /* progress ticks */
   for (let k = 0; k < n; k++) { g.fillStyle = k === Math.round(pos) ? '#d9a35b' : 'rgba(242,235,222,.2)'; g.fillRect(90 + k * 62, H - 84, 46, 4); }
 }
