@@ -8,6 +8,7 @@ import Stack from '@/components/film/chapters/Stack';
 import Evidence from '@/components/film/chapters/Evidence';
 import Code from '@/components/film/chapters/Code';
 import Contact from '@/components/film/chapters/Contact';
+import World from '@/components/film/chapters/World';
 import Marquee from '@/components/film/chapters/Marquee';
 import Lightbox from '@/components/film/chapters/Lightbox';
 
@@ -16,6 +17,7 @@ export default function HomePage() {
     <Film>
       <Hero />
       <Capabilities />
+      <World />
       <Marquee words={['Perception', 'Reasoning', 'Data', 'Software', 'Edge']} />
       <Work />
       <Marquee flip words={['AquaSweep', 'FinPilot AI', 'Transformer', 'AtomQuest']} />

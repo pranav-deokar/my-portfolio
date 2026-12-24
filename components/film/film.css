@@ -391,6 +391,21 @@ html { background: #05060a; }
 .contact-curtain { position: relative; height: 100svh; clip-path: inset(0); }
 .pf #contact { position: fixed; left: 0; right: 0; bottom: 0; height: 100svh; overflow: hidden; }
 
+/* ───────── the desk (3D world) ───────── */
+.world { position: relative; height: 700svh; }
+.world-pin { position: sticky; top: 0; height: 100svh; overflow: clip; background: #0a0807; }
+.world-gl-host { position: absolute; inset: 0; }
+.world-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.world-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5, 4, 3, 0.7) 100%); }
+.world-eye { position: absolute; top: clamp(84px, 11vh, 120px); left: var(--pad); z-index: 2; }
+.world-cap { position: absolute; left: var(--pad); bottom: clamp(48px, 11vh, 110px); z-index: 2; max-width: 32ch; opacity: 0; padding: 22px 26px 24px; background: rgba(10, 8, 7, 0.55); backdrop-filter: blur(10px); border: 1px solid rgba(236, 230, 218, 0.08); border-radius: 18px; will-change: transform, opacity; }
+.world-cap b { display: block; font-family: var(--display); font-weight: 300; font-size: clamp(32px, 3.6vw, 60px); line-height: 1.02; letter-spacing: -0.03em; color: var(--gold-hi); margin: 8px 0 12px; }
+.world-cap p { font-size: clamp(13px, 1vw, 16px); line-height: 1.6; color: var(--dim); }
+.world-prog { position: absolute; left: var(--pad); right: var(--pad); bottom: 28px; height: 1px; background: var(--line); z-index: 2; }
+.world-prog i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
+.world-off .world-pin { display: none; }
+.world-off { height: auto; }
+
 /* ───────── responsive ───────── */
 @media (max-width: 1100px) {
   .cap { grid-template-columns: 56px 1fr 1fr; }
