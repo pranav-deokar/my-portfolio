@@ -11,8 +11,8 @@ export const identity = {
   line: 'AI/ML · intelligent software · data-driven systems',
   email: 'pranavdeokar6@gmail.com',
   github: 'https://github.com/pranav-deokar',
-  /** Portrait shown in the photo frame on the desk. Replace this one file to update it. */
-  photo: '/profile.jpeg',
+  /** Optional desk portrait. Set to the public image path when a new photo is ready. */
+  photo: '',
   linkedin: 'https://www.linkedin.com/in/pranav-deokar',
 };
 

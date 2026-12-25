@@ -351,11 +351,12 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   /* ───────── photo frame: about ───────── */
   const frameG = new THREE.Group(); frameG.position.set(1.62, 0.004, -0.78); frameG.rotation.y = -0.12; scene.add(frameG); tag(frameG, 'about');
   const tilt = new THREE.Group(); tilt.rotation.x = -0.13; frameG.add(tilt);
-  const ptx = new THREE.TextureLoader().load(identity.photo); ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI;
+  const ptx = identity.photo ? new THREE.TextureLoader().load(identity.photo) : null;
+  if (ptx) { ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI; }
   const fw = matte('#2b1c12', 0.45);
   mk(new RoundedBoxGeometry(0.35, 0.45, 0.026, 2, 0.006), fw, 0, 0.225, 0, {}, tilt);
   mk(new THREE.PlaneGeometry(0.31, 0.41), matte('#e9dfc8', 0.9), 0, 0.225, 0.0135, { shadow: false }, tilt);
-  mk(new THREE.PlaneGeometry(0.27, 0.36), new THREE.MeshStandardMaterial({ map: ptx, roughness: 0.5, emissiveMap: ptx, emissive: '#ffffff', emissiveIntensity: 0.28 }), 0, 0.225, 0.0145, { shadow: false }, tilt);
+  mk(new THREE.PlaneGeometry(0.27, 0.36), ptx ? new THREE.MeshStandardMaterial({ map: ptx, roughness: 0.5, emissiveMap: ptx, emissive: '#ffffff', emissiveIntensity: 0.28 }) : matte('#f1e9d8', 0.9), 0, 0.225, 0.0145, { shadow: false }, tilt);
   mk(new THREE.BoxGeometry(0.03, 0.34, 0.012), fw, 0, 0.17, -0.07, { rx: 0.42 }, frameG);
   pl('#ffd2a0', 1.6, 1.6, 1.55, 0.75, -0.05);
 
