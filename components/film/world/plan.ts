@@ -1,4 +1,4 @@
-import { projects, metrics, timeline, stack, capabilities, identity, resumes } from '../data/content';
+import { projects, metrics, timeline, stack, capabilities, identity, resumes, deck } from '../data/content';
 
 /**
  * The whole portfolio is one camera rail through a single room.
@@ -9,7 +9,7 @@ import { projects, metrics, timeline, stack, capabilities, identity, resumes } f
  * same mechanism as the camera move.
  */
 export type V3 = [number, number, number];
-export type Chan = 'board' | 'mon' | 'monOn' | 'nb' | 'reg' | 'wall' | 'shelf' | 'lap' | 'phone';
+export type Chan = 'board' | 'mon' | 'monOn' | 'nb' | 'reg' | 'wall' | 'shelf' | 'lap' | 'phone' | 'deck';
 export type CardLink = { label: string; href?: string; inspect?: { src: string; alt: string }; copy?: string };
 export type Stat = { v: number; d: number; l: string; s?: string };
 export type Card = { kicker: string; title: string; text: string; chips?: readonly string[]; stats?: Stat[]; links?: CardLink[]; fine?: string; hero?: boolean };
@@ -31,17 +31,19 @@ export type Plan = {
 
 export const roomChapters = [
   { id: 'home', label: 'The room' },
+  { id: 'about', label: 'Photo frame' },
   { id: 'capabilities', label: 'Whiteboard' },
   { id: 'work', label: 'Monitor' },
   { id: 'research', label: 'Notebook' },
   { id: 'evidence', label: 'Registry book' },
   { id: 'journey', label: 'Wall' },
   { id: 'stack', label: 'Shelf' },
+  { id: 'cards', label: 'Card box' },
   { id: 'code', label: 'Laptop' },
   { id: 'contact', label: 'Phone' },
 ] as const;
 
-const DEF: Record<Chan, number> = { board: -5, mon: 0, monOn: 0, nb: 0, reg: 0, wall: -5, shelf: -5, lap: 0, phone: 0 };
+const DEF: Record<Chan, number> = { board: -5, mon: 0, monOn: 0, nb: 0, reg: 0, wall: -5, shelf: -5, lap: 0, phone: 0, deck: -5 };
 
 export const sm = (x: number) => x * x * x * (x * (x * 6 - 15) + 10); // smootherstep
 export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -61,6 +63,12 @@ export function buildPlan(docsIn: Doc[]): Plan {
   out.push({
     stop: 'home', cam: [[1.1, 1.75, 6.9], [-1.55, 0.95, -0.4]], travel: 0, hold: 70, ch: {},
     card: { hero: true, kicker: identity.role, title: identity.name, text: identity.line + '. Every object in this room is a chapter of the portfolio. Scroll to walk through it.' },
+  });
+
+  /* 0b. the photo frame: about */
+  out.push({
+    stop: 'about', cam: [[1.42, 0.7, 0.95], [1.62, 0.3, -0.78]], travel: STOP, hold: 64, ch: {},
+    card: { kicker: 'About', title: identity.fullName, text: 'Computer engineering student at Sanjivani College of Engineering, Kopargaon (SPPU), AI/ML Honours, CGPA 8.98. Data engineering intern at Celebal Technologies in summer 2026. Based near Kopargaon.' },
   });
 
   /* 1. whiteboard: capabilities */
@@ -134,9 +142,15 @@ export function buildPlan(docsIn: Doc[]): Plan {
     });
   });
 
+  /* 6b. card box: rights, recognition and the rest */
+  deck.forEach((c, i) => out.push({
+    stop: 'cards', cam: [[-0.58, 1.0, 0.84], [-0.6, 0.42, -0.16]], travel: i ? 30 : STOP, hold: i < 2 ? 30 : 24, ch: i ? { deck: i } : { deck: i, shelf: 11 },
+    card: { kicker: c.kicker, title: c.title, text: c.text, links: c.links },
+  }));
+
   /* 7. laptop: code */
   out.push({
-    stop: 'code', cam: [[-0.85, 0.72, 1.45], [-1.3, 0.4, 0.4]], travel: STOP, hold: 80, ch: { lap: 1, shelf: 11 },
+    stop: 'code', cam: [[-0.85, 0.72, 1.45], [-1.3, 0.4, 0.4]], travel: STOP, hold: 80, ch: { lap: 1, shelf: 11, deck: -5 },
     card: { kicker: 'On the laptop · development record', title: 'The work continues.', text: 'Public GitHub activity, read live from GitHub. Nothing here is edited.', links: [{ label: '@pranav-deokar ↗', href: identity.github }] },
   });
 

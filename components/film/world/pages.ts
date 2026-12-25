@@ -100,18 +100,18 @@ function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
 export class Slides {
   canvases: HTMLCanvasElement[] = [];
   hits: Hit[][] = [];
-  constructor() {
-    projects.forEach(() => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; this.canvases.push(c); });
+  constructor(public s = 1) {
+    projects.forEach(() => { const c = document.createElement('canvas'); c.width = Math.round(SW * s); c.height = Math.round(SH * s); this.canvases.push(c); });
     this.redraw();
   }
-  redraw() { this.canvases.forEach((c, i) => { this.hits[i] = drawSlide(c.getContext('2d')!, i); }); }
+  redraw() { this.canvases.forEach((c, i) => { const g = c.getContext('2d')!; g.setTransform(this.s, 0, 0, this.s, 0, 0); this.hits[i] = drawSlide(g, i); }); }
   /** pos 0..3 continuous, on 0..1 power. One slide leaves before the next arrives so text never overlaps. */
   compose(g: CanvasRenderingContext2D, pos: number, on: number) {
     g.fillStyle = '#0a0908'; g.fillRect(0, 0, SW, SH);
     const n = projects.length, a = Math.min(n - 1, Math.floor(pos + 1e-6)), f = pos - a;
     const e = f * f * (3 - 2 * f), out = 1 - Math.min(1, e * 2), inn = Math.max(0, e * 2 - 1);
-    if (out > 0.01) { g.globalAlpha = out; g.drawImage(this.canvases[a], -e * 150, 0); }
-    if (a + 1 < n && inn > 0.01) { g.globalAlpha = inn; g.drawImage(this.canvases[a + 1], (1 - e) * 150, 0); }
+    if (out > 0.01) { g.globalAlpha = out; g.drawImage(this.canvases[a], -e * 150, 0, SW, SH); }
+    if (a + 1 < n && inn > 0.01) { g.globalAlpha = inn; g.drawImage(this.canvases[a + 1], (1 - e) * 150, 0, SW, SH); }
     g.globalAlpha = 1;
     for (let k = 0; k < n; k++) { g.fillStyle = Math.abs(pos - k) < 0.5 ? GOLD : 'rgba(242,235,222,.2)'; g.fillRect(90 + k * 62, SH - 84, 46, 4); }
     if (on < 0.999) {
@@ -345,4 +345,45 @@ export function drawLaptop(g: CanvasRenderingContext2D, a: Activity, failed: boo
   const w = pill(g, 60, LH - 96, '@pranav-deokar on GitHub ↗', `500 22px ${SANS}`, GOLD, '#1a130b', 26, 54);
   hits.push({ x: 60, y: LH - 96, w, h: 54, label: 'Open GitHub', href: identity.github });
   return hits;
+}
+
+
+/* ───────────────── card box ───────────────── */
+export const CW = 420, CH = 588;
+export type DeckFace =
+  | { kind: 'empty'; kicker: string; title: string; sub: string }
+  | { kind: 'info'; kicker: string; title: string; rows: { t: string; d: string }[] };
+export function drawDeckCard(g: CanvasRenderingContext2D, f: DeckFace, i: number) {
+  const tab = spineCols[i % spineCols.length];
+  g.fillStyle = '#e8dcc2'; g.fillRect(0, 0, CW, CH);
+  for (let n = 0; n < 1600; n++) { g.fillStyle = `rgba(120,90,50,${Math.random() * 0.05})`; g.fillRect(Math.random() * CW, Math.random() * CH, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+  g.fillStyle = tab; g.fillRect(0, 0, CW, 96);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 94, CW, 3);
+  g.textAlign = 'left'; g.fillStyle = '#e8c88f'; g.font = `500 14px ${MONO}`; g.fillText(f.kicker.toUpperCase(), 26, 38);
+  g.fillStyle = '#f4ecdb'; g.font = `300 34px ${SERIF}`; g.fillText(f.title, 26, 76);
+  g.fillStyle = 'rgba(244,236,219,.5)'; g.font = `500 13px ${MONO}`; g.textAlign = 'right'; g.fillText(String(i + 1).padStart(2, '0'), CW - 26, 38); g.textAlign = 'left';
+  if (f.kind === 'empty') {
+    g.save(); g.setLineDash([9, 7]); g.strokeStyle = 'rgba(90,60,30,.55)'; g.lineWidth = 2; g.strokeRect(34, 132, CW - 68, 262); g.restore();
+    g.strokeStyle = 'rgba(90,60,30,.4)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(34, 132); g.lineTo(CW - 34, 394); g.moveTo(CW - 34, 132); g.lineTo(34, 394); g.stroke();
+    g.fillStyle = '#e8dcc2'; g.fillRect(CW / 2 - 96, 238, 192, 52);
+    g.fillStyle = '#5a4630'; g.textAlign = 'center'; g.font = `500 15px ${MONO}`; g.fillText('DOCUMENT TO BE ADDED', CW / 2, 270);
+    g.fillStyle = '#3b2f22'; g.font = `italic 300 22px ${SERIF}`; wrapC(g, f.sub, CW / 2, 450, CW - 90, 30);
+    g.textAlign = 'left';
+    return;
+  }
+  const n = f.rows.length, small = n > 4;
+  let y = 138;
+  const step = Math.min(small ? 74 : 112, (CH - 150) / n);
+  f.rows.forEach((r) => {
+    g.fillStyle = tab; g.font = `600 ${small ? 14 : 15}px ${MONO}`; g.fillText(r.t.toUpperCase(), 26, y);
+    g.fillStyle = '#3b2f22'; g.font = `400 ${small ? 14 : 16}px ${SANS}`;
+    wrap(g, r.d, 26, y + (small ? 19 : 22), CW - 52, small ? 18 : 21, 4);
+    y += step;
+  });
+}
+function wrapC(g: CanvasRenderingContext2D, text: string, cx: number, y: number, maxW: number, lh: number) {
+  const words = text.split(' '); let line = '';
+  words.forEach((w) => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, cx, y); y += lh; line = w; } else line = t; });
+  g.fillText(line, cx, y);
 }

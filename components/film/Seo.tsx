@@ -1,4 +1,4 @@
-import { identity, projects, timeline, stack, capabilities, metrics } from './data/content';
+import { identity, projects, timeline, stack, capabilities, metrics, deck } from './data/content';
 
 /** The whole portfolio as plain text, for search engines and screen readers. The room above is the visual version. */
 export default function Seo() {
@@ -14,6 +14,8 @@ export default function Seo() {
       <p>Accepted at ICIP 2027 (oral presentation, VIT Pune, 25–27 February 2027, Sensors and IoT track), not yet published. Reported evaluation figures: {metrics.map((m) => `${m.k} ${m.v}`).join(', ')}.</p>
       <h2>Journey</h2>
       <ul>{timeline.map((t) => <li key={t.title}>{t.when}: {t.title}. {t.body} {t.fact}</li>)}</ul>
+      <h2>Card box: rights, recognition and more</h2>
+      <ul>{deck.map((c) => <li key={c.id}>{c.title}: {c.text}</li>)}</ul>
       <h2>Stack</h2>
       <ul>{stack.map((g) => <li key={g.group}>{g.group}: {g.items.join(', ')}</li>)}</ul>
       <h2>Contact</h2>

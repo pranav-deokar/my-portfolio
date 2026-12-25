@@ -11,6 +11,8 @@ export const identity = {
   line: 'AI/ML · intelligent software · data-driven systems',
   email: 'pranavdeokar6@gmail.com',
   github: 'https://github.com/pranav-deokar',
+  /** Portrait shown in the photo frame on the desk. Replace this one file to update it. */
+  photo: '/profile.jpeg',
   linkedin: 'https://www.linkedin.com/in/pranav-deokar',
 };
 
@@ -155,3 +157,76 @@ export const resumes = [
   { k: 'data', label: 'Data & analytics' },
   { k: 'software', label: 'Software engineering' },
 ] as const;
+
+/**
+ * The card box. Only facts the owner has stated or that are already on the pages above.
+ * Copyright and Patent are intentionally empty until the documents are supplied.
+ */
+export type DeckEntry = {
+  id: string;
+  face: { kind: 'empty'; kicker: string; title: string; sub: string } | { kind: 'info'; kicker: string; title: string; rows: { t: string; d: string }[] };
+  kicker: string;
+  title: string;
+  text: string;
+  links?: { label: string; href: string }[];
+};
+export const deck: DeckEntry[] = [
+  {
+    id: 'copyright',
+    face: { kind: 'empty', kicker: 'Intellectual property', title: 'Copyright', sub: 'Registration certificate goes here.' },
+    kicker: 'Intellectual property · card 1', title: 'Copyright', text: 'An empty card for now. The registration certificate will be filed here as soon as it is added.',
+  },
+  {
+    id: 'patent',
+    face: { kind: 'empty', kicker: 'Intellectual property', title: 'Patent', sub: 'Filing or grant document goes here.' },
+    kicker: 'Intellectual property · card 2', title: 'Patent', text: 'An empty card for now. The filing or grant document will be added here when it is available.',
+  },
+  {
+    id: 'recognition',
+    face: { kind: 'info', kicker: 'Competitions', title: 'Recognition', rows: [
+      { t: 'KPIT Sparkle', d: 'AquaSweep was shortlisted for the SME review round.' },
+      { t: 'AtomQuest Hackathon 1.0', d: 'AtomQuest, a goal-intelligence platform, was built for this event.' },
+      { t: 'NHAI Hackathon 7.0', d: 'A proposal was prepared for FaceGuard Edge, offline face recognition with liveness.' },
+    ] },
+    kicker: 'Competitions · card 3', title: 'Recognition', text: 'AquaSweep was shortlisted for the SME review round of KPIT Sparkle. AtomQuest was built for AtomQuest Hackathon 1.0. A FaceGuard Edge proposal was prepared for NHAI Hackathon 7.0.',
+  },
+  {
+    id: 'education',
+    face: { kind: 'info', kicker: 'Education', title: 'Education', rows: [
+      { t: '2023 – 2027', d: 'B.Tech Computer Engineering, AI/ML Honours. Sanjivani College of Engineering, Kopargaon (SPPU). CGPA 8.98.' },
+      { t: 'HSC · 2023', d: 'Shreeganesh Junior College, Korhale. 82%.' },
+      { t: 'SSC · 2021', d: 'Shivshankar Vidyamandir, Rawande. 88%.' },
+    ] },
+    kicker: 'Education · card 4', title: 'Where I studied', text: 'B.Tech in Computer Engineering with AI/ML Honours at Sanjivani College of Engineering, Kopargaon (SPPU), CGPA 8.98. HSC 82% (2023) and SSC 88% (2021).',
+  },
+  {
+    id: 'aqua-layers',
+    face: { kind: 'info', kicker: 'How it works', title: 'AquaSweep', rows: aquaLayers.map((l) => ({ t: l.title, d: l.body })) },
+    kicker: 'Under the hood · AquaSweep', title: 'Six layers, one boat.', text: aquaLayers.map((l) => `${l.title}: ${l.body}`).join(' '),
+  },
+  {
+    id: 'fin-steps',
+    face: { kind: 'info', kicker: 'How it works', title: 'FinPilot AI', rows: finSteps.map((l) => ({ t: l.t, d: l.d })) },
+    kicker: 'Under the hood · FinPilot AI', title: 'One question, four steps.', text: finSteps.map((l) => `${l.t}: ${l.d}`).join(' '),
+  },
+  {
+    id: 'grid-pipeline',
+    face: { kind: 'info', kicker: 'How it works', title: 'Transformer', rows: gridPipeline.map((l) => ({ t: l.t, d: l.d })) },
+    kicker: 'Under the hood · Transformer fault prediction', title: 'Sensor to explanation.', text: gridPipeline.map((l) => `${l.t}: ${l.d}`).join(' '),
+  },
+  {
+    id: 'atom-roles',
+    face: { kind: 'info', kicker: 'How it works', title: 'AtomQuest', rows: atomRoles.map((l) => ({ t: l.t, d: l.d })) },
+    kicker: 'Under the hood · AtomQuest', title: 'Three roles, one cycle.', text: atomRoles.map((l) => `${l.t}: ${l.d}`).join(' '),
+  },
+  {
+    id: 'more',
+    face: { kind: 'info', kicker: 'Also built', title: 'More projects', rows: [
+      { t: 'SmartDesk', d: 'IoT study monitoring with ESP32-CAM, MediaPipe, FastAPI and React. The IEEE-format paper is written, not yet published.' },
+      { t: 'FaceGuard Edge', d: 'Offline face recognition and liveness for React Native. Proposal stage.' },
+      { t: 'Food Delivery Analytics', d: 'The data engineering capstone from the Celebal Technologies internship.' },
+    ] },
+    kicker: 'Also built · card 9', title: 'More projects', text: 'SmartDesk is an IoT study-monitoring system whose paper is written but not yet published. FaceGuard Edge is a proposal for offline face recognition with liveness. Food Delivery Analytics is the data engineering capstone from the Celebal internship.',
+    links: [{ label: 'Food Delivery Analytics ↗', href: 'https://github.com/pranav-deokar/food-delivery-analytics_Data_Engineering' }],
+  },
+];

@@ -9,7 +9,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { evalPlan, sm, cl, shelfX, noteXY, type Plan, type Doc } from './plan';
 import * as P from './pages';
-import { stack, timeline, media } from '../data/content';
+import { stack, timeline, media, identity, deck } from '../data/content';
 
 export type RoomCb = {
   onNav: (id: string) => void;
@@ -28,10 +28,12 @@ export type RoomApi = {
   loaded: () => boolean;
 };
 
-function ct(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d')!; draw(g);
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+let ANI = 8, PS = 1.5;
+/** A canvas texture drawn in logical units and stored at s x resolution, so text and lines stay sharp up close. */
+function ct(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true, s = 1) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+  const g = c.getContext('2d')!; g.scale(s, s); draw(g);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = ANI; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return { c, g, t };
 }
 
@@ -52,12 +54,12 @@ class Page {
   c: HTMLCanvasElement; g: CanvasRenderingContext2D; t: THREE.CanvasTexture; tm?: THREE.CanvasTexture;
   inspect?: { src: string; alt: string };
   constructor(public draw: (g: CanvasRenderingContext2D) => void) {
-    this.c = document.createElement('canvas'); this.c.width = P.PW; this.c.height = P.PH; this.g = this.c.getContext('2d')!;
+    this.c = document.createElement('canvas'); this.c.width = Math.round(P.PW * PS); this.c.height = Math.round(P.PH * PS); this.g = this.c.getContext('2d')!; this.g.scale(PS, PS);
     draw(this.g);
-    this.t = new THREE.CanvasTexture(this.c); this.t.anisotropy = 8; this.t.colorSpace = THREE.SRGBColorSpace;
+    this.t = new THREE.CanvasTexture(this.c); this.t.anisotropy = ANI; this.t.colorSpace = THREE.SRGBColorSpace;
   }
   mirror() {
-    if (!this.tm) { this.tm = new THREE.CanvasTexture(this.c); this.tm.anisotropy = 8; this.tm.colorSpace = THREE.SRGBColorSpace; this.tm.wrapS = THREE.RepeatWrapping; this.tm.repeat.x = -1; this.tm.offset.x = 1; }
+    if (!this.tm) { this.tm = new THREE.CanvasTexture(this.c); this.tm.anisotropy = ANI; this.tm.colorSpace = THREE.SRGBColorSpace; this.tm.wrapS = THREE.RepeatWrapping; this.tm.repeat.x = -1; this.tm.offset.x = 1; }
     return this.tm;
   }
   redraw(d = this.draw) { d(this.g); this.t.needsUpdate = true; if (this.tm) this.tm.needsUpdate = true; }
@@ -126,8 +128,16 @@ class Book {
 export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, data: RoomData, cb: RoomCb): RoomApi {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  const dprCap = matchMedia('(pointer: coarse)').matches ? 1.4 : 1.7;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const dpr = window.devicePixelRatio || 1;
+  /* never render below 1.5x on desktop: supersampling is what keeps edges and small text crisp on 1x screens */
+  const basePR = coarse ? Math.min(Math.max(dpr, 1.25), 2) : Math.min(Math.max(dpr, 1.5), 2);
+  renderer.setPixelRatio(basePR);
+  ANI = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  PS = coarse ? 1.2 : 1.5;
+  const Q = coarse
+    ? { scr: 1, board: 1, note: 1, spine: 1.5, cover: 1, phone: 1.5, lap: 1.25, card: 1.5 }
+    : { scr: 1.34, board: 1.5, note: 1.34, spine: 2, cover: 1.5, phone: 2, lap: 1.6, card: 2 };
   renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -223,8 +233,8 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 20), new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false })); bulbMesh.position.copy(lampPos); scene.add(bulbMesh);
 
   /* ───────── monitor: projects ───────── */
-  const slides = new P.Slides();
-  const mon = ct(P.SW, P.SH, () => {});
+  const slides = new P.Slides(Q.scr);
+  const mon = ct(P.SW, P.SH, () => {}, true, Q.scr);
   const screenMat = new THREE.MeshBasicMaterial({ map: mon.t, toneMapped: false });
   const monG = new THREE.Group(); scene.add(monG); tag(monG, 'work');
   mk(new RoundedBoxGeometry(2.0, 1.18, 0.07, 3, 0.025), darkM, 0, 0.98, -0.56, {}, monG);
@@ -248,14 +258,14 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const steamN = 38, steamP = new Float32Array(steamN * 3), steamS = new Float32Array(steamN);
   for (let i = 0; i < steamN; i++) steamS[i] = Math.random();
   const steamG = new THREE.BufferGeometry(); steamG.setAttribute('position', new THREE.BufferAttribute(steamP, 3));
-  const steam = new THREE.Points(steamG, new THREE.PointsMaterial({ color: '#fff2dc', size: 0.07, transparent: true, opacity: 0.1, depthWrite: false })); steam.frustumCulled = false; scene.add(steam);
+  const steam = new THREE.Points(steamG, new THREE.PointsMaterial({ color: '#fff2dc', size: 0.09, map: ct(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }, false).t, transparent: true, opacity: 0.16, depthWrite: false })); steam.frustumCulled = false; scene.add(steam);
   /* left book stack */
   [['#6b3b2a', 0.5, 0.07], ['#3d4a3a', 0.46, 0.06], ['#8a6a3a', 0.52, 0.08], ['#2e2a28', 0.44, 0.05]].forEach(([c, w, h], i) => {
     mk(new RoundedBoxGeometry(w as number, h as number, 0.34, 1, 0.01), matte(c as string, 0.7), -2.55 + (i % 2) * 0.03, 0.04 + i * 0.07, 0.15, { ry: (i - 1.5) * 0.06 });
   });
 
   /* ───────── whiteboard: capabilities ───────── */
-  const board = ct(P.BW, P.BH, (g) => P.drawBoard(g, -5));
+  const board = ct(P.BW, P.BH, (g) => P.drawBoard(g, -5), true, Q.board);
   const boardG = new THREE.Group(); scene.add(boardG); tag(boardG, 'capabilities');
   const boardMat = new THREE.MeshStandardMaterial({ map: board.t, roughness: 0.9, emissiveMap: board.t, emissive: '#ffffff', emissiveIntensity: 0.55 });
   const bp = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), boardMat); bp.position.set(0, 2.45, -1.4); boardG.add(bp);
@@ -266,7 +276,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   /* framed prototype photographs above the shelf */
   [[media.aquaFront, -2.5], [media.aquaRear, -1.95]].forEach(([m, x]) => {
     const mm = m as typeof media.aquaFront;
-    const tx = new THREE.TextureLoader().load(mm.src); tx.colorSpace = THREE.SRGBColorSpace;
+    const tx = new THREE.TextureLoader().load(mm.src); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = ANI;
     const g = new THREE.Group(); g.position.set(x as number, 2.72, -1.42); scene.add(g);
     mk(new THREE.BoxGeometry(0.46, 0.46, 0.04), matte('#2b1c12', 0.5), 0, 0, 0, {}, g);
     mk(new THREE.PlaneGeometry(0.36, 0.345), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 }), 0, 0, 0.025, {}, g);
@@ -315,7 +325,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const pinMat = new THREE.MeshStandardMaterial({ color: '#b8452f', roughness: 0.3, metalness: 0.2 });
   const notes: { m: THREE.Mesh; pin: THREE.Mesh; x: number; y: number; r: number }[] = [];
   timeline.forEach((_, i) => {
-    const nt = ct(768, 768, (g) => P.drawNote(g, i));
+    const nt = ct(768, 768, (g) => P.drawNote(g, i), true, Q.note);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshStandardMaterial({ map: nt.t, roughness: 0.95 }));
     const [x, y, r] = noteXY[i]; m.position.set(x, y, -1.4); m.rotation.z = r; m.castShadow = true; m.receiveShadow = true; wallG.add(m);
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), pinMat); pin.position.set(x, y + 0.2, -1.37); wallG.add(pin);
@@ -330,16 +340,49 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const sbooks: { m: THREE.Mesh; x: number; bh: number }[] = [];
   stack.forEach((_, i) => {
     const bw = 0.2 + (i % 3) * 0.012, bh = 0.5 + (i % 2) * 0.05, bd = 0.34;
-    const sp = ct(160, 640, (g) => P.drawSpine(g, i)), cv = ct(640, 800, (g) => P.drawShelfCover(g, i));
+    const sp = ct(160, 640, (g) => P.drawSpine(g, i), true, Q.spine), cv = ct(640, 800, (g) => P.drawShelfCover(g, i), true, Q.cover);
     const plain = matte(P.spineCols[i], 0.75), page = matte('#d9ceb5', 0.9);
     const mats = [new THREE.MeshStandardMaterial({ map: cv.t, roughness: 0.7 }), plain, page, plain, new THREE.MeshStandardMaterial({ map: sp.t, roughness: 0.7 }), plain];
     const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mats); m.castShadow = true; m.receiveShadow = true;
     const x = shelfX(i); m.position.set(x, 1.55 + bh / 2, -1.2); shelfG.add(m); sbooks.push({ m, x, bh });
   });
 
+
+  /* ───────── photo frame: about ───────── */
+  const frameG = new THREE.Group(); frameG.position.set(1.62, 0.004, -0.78); frameG.rotation.y = -0.12; scene.add(frameG); tag(frameG, 'about');
+  const tilt = new THREE.Group(); tilt.rotation.x = -0.13; frameG.add(tilt);
+  const ptx = new THREE.TextureLoader().load(identity.photo); ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI;
+  const fw = matte('#2b1c12', 0.45);
+  mk(new RoundedBoxGeometry(0.35, 0.45, 0.026, 2, 0.006), fw, 0, 0.225, 0, {}, tilt);
+  mk(new THREE.PlaneGeometry(0.31, 0.41), matte('#e9dfc8', 0.9), 0, 0.225, 0.0135, { shadow: false }, tilt);
+  mk(new THREE.PlaneGeometry(0.27, 0.36), new THREE.MeshStandardMaterial({ map: ptx, roughness: 0.5, emissiveMap: ptx, emissive: '#ffffff', emissiveIntensity: 0.28 }), 0, 0.225, 0.0145, { shadow: false }, tilt);
+  mk(new THREE.BoxGeometry(0.03, 0.34, 0.012), fw, 0, 0.17, -0.07, { rx: 0.42 }, frameG);
+  pl('#ffd2a0', 1.6, 1.6, 1.55, 0.75, -0.05);
+
+  /* ───────── card box: rights, recognition and the rest ───────── */
+  const boxG = new THREE.Group(); boxG.position.set(-0.6, 0, -0.14); scene.add(boxG); tag(boxG, 'cards');
+  const boxM = matte('#4a3220', 0.55), boxW = 0.27, boxD = 0.22;
+  mk(new THREE.BoxGeometry(boxW, 0.012, boxD), boxM, 0, 0.006, 0, {}, boxG);
+  mk(new THREE.BoxGeometry(boxW, 0.14, 0.012), boxM, 0, 0.07, -boxD / 2, {}, boxG);
+  mk(new THREE.BoxGeometry(0.012, 0.12, boxD), boxM, -boxW / 2, 0.06, 0, {}, boxG); mk(new THREE.BoxGeometry(0.012, 0.12, boxD), boxM, boxW / 2, 0.06, 0, {}, boxG);
+  const lab = ct(512, 128, (g) => {
+    g.fillStyle = '#4a3220'; g.fillRect(0, 0, 512, 128);
+    g.fillStyle = '#c9a15f'; g.fillRect(36, 28, 440, 72);
+    g.fillStyle = '#2a1a10'; g.textAlign = 'center'; g.font = `500 28px ${P.MONO}`; g.fillText('RIGHTS · RECORD · EXTRAS', 256, 74);
+  }, true, 2).t;
+  const frontW = new THREE.Mesh(new THREE.BoxGeometry(boxW, 0.085, 0.012), [boxM, boxM, boxM, boxM, new THREE.MeshStandardMaterial({ map: lab, roughness: 0.5 }), boxM]); frontW.position.set(0, 0.0485, boxD / 2); frontW.castShadow = true; frontW.receiveShadow = true; boxG.add(frontW);
+  const dcards: { m: THREE.Mesh; y0: number; z0: number }[] = [];
+  deck.forEach((d, i) => {
+    const ft = ct(P.CW, P.CH, (g) => P.drawDeckCard(g, d.face, i), true, Q.card).t;
+    const geo = new THREE.PlaneGeometry(0.2, 0.28); geo.translate(0, 0.14, 0);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ft, roughness: 1, color: '#8f8778', side: THREE.DoubleSide }));
+    const y0 = 0.02 + i * 0.022, z0 = 0.075 - i * 0.014;
+    m.position.set(0, y0, z0); m.rotation.x = -0.12; m.castShadow = true; m.receiveShadow = true; boxG.add(m); dcards.push({ m, y0, z0 });
+  });
+
   /* ───────── laptop: code ───────── */
   let activity = data.activity, actFailed = data.failed;
-  const lapC = ct(P.LW, P.LH, () => {}); let lapHits: P.Hit[] = [];
+  const lapC = ct(P.LW, P.LH, () => {}, true, Q.lap); let lapHits: P.Hit[] = [];
   const drawLap = () => { lapHits = P.drawLaptop(lapC.g, activity, actFailed); lapC.t.needsUpdate = true; };
   drawLap();
   const lapG = new THREE.Group(); lapG.position.set(-1.35, 0, 0.5); lapG.rotation.y = 0.25; scene.add(lapG); tag(lapG, 'code');
@@ -353,7 +396,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
 
   /* ───────── phone: contact ───────── */
   let copied = 0, timeStr = '';
-  const phC = ct(P.PHW, P.PHH, () => {}); let phHits: P.Hit[] = []; let phKey = '';
+  const phC = ct(P.PHW, P.PHH, () => {}, true, Q.phone); let phHits: P.Hit[] = []; let phKey = '';
   const drawPh = () => { phHits = P.drawPhone(phC.g, copied > 0, data.socials, timeStr); phC.t.needsUpdate = true; };
   drawPh();
   const phone = new THREE.Group(); scene.add(phone); tag(phone, 'contact');
@@ -368,7 +411,8 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const dust = new THREE.Points(dG, new THREE.PointsMaterial({ color: '#ffd9a8', size: 0.016, map: sprite, transparent: true, opacity: 0.4, depthWrite: false })); dust.frustumCulled = false; scene.add(dust);
 
   /* ───────── post ───────── */
-  const composer = new EffectComposer(renderer); composer.setSize(W, H);
+  const msaa = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 });
+  const composer = new EffectComposer(renderer, msaa); composer.setPixelRatio(basePR); composer.setSize(W, H);
   composer.addPass(new RenderPass(scene, cam));
   const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.6, 0.95); composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -428,11 +472,14 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   /* ───────── per-frame ───────── */
   let monKey = '', boardKey = '';
   const tmp = new THREE.Vector3(), tgt = new THREE.Vector3();
+  let qstage = 0;
+  const setPR = (v: number) => { renderer.setPixelRatio(v); composer.setPixelRatio(v); resize(host.clientWidth || W, host.clientHeight || H); };
   const resize = (w: number, h: number) => { renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); bloom.setSize(w, h); };
 
   const update: RoomApi['update'] = (x, ptr, t, dt) => {
     ema += (dt - ema) * 0.05; frames++;
-    if (!lowered && frames > 140 && ema > 0.042) { lowered = true; renderer.setPixelRatio(1); composer.setPixelRatio(1); bloom.enabled = false; resize(host.clientWidth || W, host.clientHeight || H); }
+    if (qstage === 0 && frames > 120 && ema > 0.034) { qstage = 1; setPR(Math.max(1, basePR * 0.75)); }
+    else if (qstage === 1 && frames > 300 && ema > 0.04) { qstage = 2; lowered = true; setPR(1); bloom.enabled = false; }
     const ev = evalPlan(plan, x), ch = ev.ch;
     curStop = ev.e > 0.5 ? ev.to.stop : ev.from.stop;
     lastCh.mon = ch.mon; lastCh.monOn = ch.monOn; lastCh.lap = ch.lap; lastCh.phone = ch.phone; lastCh.reg = ch.reg;
@@ -481,6 +528,12 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
       const w = sm(cl(1 - Math.abs(ch.shelf - i) * 1.1)), rot = sm(cl((w - 0.35) / 0.65));
       b.m.position.z = -1.2 + w * 0.5; b.m.position.y = 1.55 + b.bh / 2 + w * 0.03; b.m.rotation.y = -Math.PI / 2 * rot;
       b.m.position.x = b.x + (rot * 0.0);
+    });
+    /* card box: the active card lifts out of the file and turns to the room */
+    dcards.forEach((c, i) => {
+      const w = sm(cl(1 - Math.abs(ch.deck - i) * 0.9));
+      c.m.position.y = c.y0 + (0.2 - c.y0) * w; c.m.position.z = c.z0 + (0.22 - c.z0) * w;
+      c.m.rotation.x = -0.12 - 0.38 * w; c.m.scale.setScalar(1 + 0.75 * w);
     });
     /* laptop lid */
     lid.rotation.x = 1.57 - sm(cl(ch.lap)) * 1.79;
