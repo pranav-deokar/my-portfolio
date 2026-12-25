@@ -554,7 +554,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
     dcards.forEach((c, i) => {
       const w = sm(cl(1 - Math.abs(ch.deck - i) * 0.9));
       c.m.position.y = c.y0 + (0.2 - c.y0) * w; c.m.position.z = c.z0 + (0.22 - c.z0) * w;
-      c.m.rotation.x = -0.12 - 0.38 * w; c.m.scale.setScalar(1 + 0.75 * w);
+      c.m.rotation.x = -0.12 - 0.32 * w; c.m.scale.setScalar(1 + 1.0 * w);
     });
     /* laptop lid */
     lid.rotation.x = 1.57 - sm(cl(ch.lap)) * 1.79;

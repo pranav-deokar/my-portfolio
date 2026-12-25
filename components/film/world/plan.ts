@@ -67,7 +67,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 0b. the photo frame: about */
   out.push({
-    stop: 'about', cam: [[2.3, 0.7, 0.95], [2.55, 0.25, -0.8]], travel: STOP, hold: 64, ch: {},
+    stop: 'about', cam: [[2.46, 0.5, 0.16], [2.55, 0.2, -0.8]], travel: STOP, hold: 64, ch: {},
     card: { kicker: 'About', title: identity.fullName, text: 'Computer engineering student at Sanjivani College of Engineering, Kopargaon (SPPU), AI/ML Honours, CGPA 8.98. Data engineering intern at Celebal Technologies in summer 2026. Based near Kopargaon.' },
   });
 
@@ -144,7 +144,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 6b. card box: rights, recognition and the rest */
   deck.forEach((c, i) => out.push({
-    stop: 'cards', cam: [[-2.68, 1.0, 0.72], [-2.72, 0.42, -0.62]], travel: i ? 30 : STOP, hold: i < 2 ? 30 : 24, ch: i ? { deck: i } : { deck: i, shelf: 11 },
+    stop: 'cards', cam: [[-2.68, 0.86, 0.46], [-2.72, 0.46, -0.62]], travel: i ? 30 : STOP, hold: i < 2 ? 30 : 24, ch: i ? { deck: i } : { deck: i, shelf: 11 },
     card: { kicker: c.kicker, title: c.title, text: c.text, links: c.links },
   }));
 

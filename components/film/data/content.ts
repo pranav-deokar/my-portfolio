@@ -178,9 +178,10 @@ export const deck: DeckEntry[] = [
     links: [{ label: 'View certificate', inspect: { src: '/evidence/copyright-certificate.webp', alt: 'Copyright Office, Government of India: registration certificate for AI-Based Student Performance Analyzer' } }],
   },
   {
-    id: 'patent',
-    face: { kind: 'empty', kicker: 'Intellectual property', title: 'Patent', sub: 'Filing or grant document goes here.' },
-    kicker: 'Intellectual property · card 2', title: 'Patent', text: 'An empty card for now. The filing or grant document will be added here when it is available.',
+    id: 'design',
+    face: { kind: 'image', kicker: 'Patent Office, India', title: 'Design', src: '/evidence/design-certificate.webp', caption: 'Registered 9 Aug 2026' },
+    kicker: 'Intellectual property · card 2', title: 'Design registered', text: 'Industrial design No. 512756-001, class 12-06, for the floating waste collection boat. Registered on 9 August 2026 and certified by the Patent Office, Government of India on 22 October 2026. Held jointly with the AquaSweep team and guide.',
+    links: [{ label: 'View certificate', inspect: { src: '/evidence/design-certificate.webp', alt: 'Patent Office, Government of India: certificate of registration of design 512756-001, floating waste collection boat' } }],
   },
   {
     id: 'recognition',
