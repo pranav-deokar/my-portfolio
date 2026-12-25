@@ -30,7 +30,7 @@ export const chapters = [
 
 export const capabilities = [
   { n: '01', title: 'Perception', text: 'Image recognition and sensor classification that run on small hardware.', tags: 'YOLO11n · TensorFlow Lite · scikit-learn', proof: 'AquaSweep · Transformer monitoring' },
-  { n: '02', title: 'Reasoning', text: 'Retrieval, tool selection and grounded answers over a user’s own documents.', tags: 'Gemini API · RAG · pgvector · FastAPI', proof: 'FinPilot AI' },
+  { n: '02', title: 'Reasoning', text: 'Retrieval, tool selection and grounded answers over a user’s own documents.', tags: 'Gemini API · RAG · pgvector · FastAPI', proof: 'NEXUS · FinPilot AI' },
   { n: '03', title: 'Data', text: 'Ingestion, transformation and validation that stops a pipeline when it should.', tags: 'SQL · PySpark · Delta Lake · Azure Data Factory', proof: 'Celebal Technologies' },
   { n: '04', title: 'Software', text: 'Interfaces, APIs and role-based workflows built to be used by other people.', tags: 'Next.js · React · REST · Supabase · Java', proof: 'FinPilot AI · AtomQuest' },
   { n: '05', title: 'Edge', text: 'Embedded control and offline-first monitoring where the network cannot be trusted.', tags: 'ESP32 · Raspberry Pi · UART · Kotlin', proof: 'AquaSweep' },
@@ -67,10 +67,30 @@ export const atomRoles = [
   { t: 'Admin', d: 'Governs the cycle, reviews audit trails and organization-wide analytics.' },
 ] as const;
 
+export const nexusSteps = [
+  { n: '01', t: 'Generate tasks', d: 'Seeded software-engineering tasks; expected outputs come from executed reference solutions.' },
+  { n: '02', t: 'Admit and audit', d: 'Reject non-equivalent mutants, test determinism and harden verifiers against scripted adversaries.' },
+  { n: '03', t: 'Evaluate agents', d: 'Run coding agents in isolated workspaces and compare L0, L1 and L2 verdicts.' },
+  { n: '04', t: 'Analyze trajectories', d: 'Replay runs, test counterfactuals and flag weak-verifier passes that fail L2.' },
+  { n: '05', t: 'Export verified data', d: 'Quality gates, lineage and deduplication for SFT, preference pairs and RL rollouts.' },
+] as const;
+
 export const projects = [
   {
-    id: 'aqua',
+    id: 'nexus',
     index: '01',
+    title: 'NEXUS',
+    kind: 'AI evaluation · Agent infrastructure',
+    year: '2026',
+    lead: 'Executable benchmarks for coding agents that test whether a model earned its score, rather than merely passed a test.',
+    stack: ['Node.js', 'Python', 'Docker', 'Supabase', 'OpenRouter', 'Three.js'],
+    note: 'Seven deterministic task families, three verifier strengths and seven scripted reward-hack probes. Reference and adversarial controls are documented; real-model performance is not claimed.',
+    repo: 'https://github.com/pranav-deokar/nexus-agent-eval',
+    live: null as string | null,
+  },
+  {
+    id: 'aqua',
+    index: '02',
     title: 'AquaSweep',
     kind: 'Edge AI · Robotics',
     year: '2026–27',
@@ -82,7 +102,7 @@ export const projects = [
   },
   {
     id: 'fin',
-    index: '02',
+    index: '03',
     title: 'FinPilot AI',
     kind: 'Agentic AI · Full-stack',
     year: '2026',
@@ -94,7 +114,7 @@ export const projects = [
   },
   {
     id: 'grid',
-    index: '03',
+    index: '04',
     title: 'Transformer fault prediction',
     kind: 'Machine learning · IoT',
     year: '2026',
@@ -106,7 +126,7 @@ export const projects = [
   },
   {
     id: 'atom',
-    index: '04',
+    index: '05',
     title: 'AtomQuest',
     kind: 'Full-stack · Analytics',
     year: '2026',
@@ -119,6 +139,7 @@ export const projects = [
 ] as const;
 
 export const media = {
+  nexus: { src: '/evidence/nexus-architecture.svg', alt: 'NEXUS architecture diagram: task generation, verifier admission, agent execution, analysis and verified dataset export', w: 1440, h: 900 },
   fin: { src: '/evidence/captures/fin-landing.jpg', alt: 'FinPilot AI public landing page', w: 1440, h: 900 },
   grid: { src: '/evidence/captures/grid-landing.jpg', alt: 'Transformer monitoring landing page rendered from source', w: 1440, h: 900 },
   atom: { src: '/evidence/captures/atom-landing.jpg', alt: 'AtomQuest public sign-in page', w: 1440, h: 900 },
@@ -146,7 +167,7 @@ export const timeline = [
 export const stack = [
   { group: 'Core', items: ['Python', 'SQL', 'Java', 'C / C++', 'JavaScript', 'TypeScript'] },
   { group: 'Machine learning', items: ['scikit-learn', 'YOLO11n', 'TensorFlow Lite', 'Computer vision', 'Model evaluation'] },
-  { group: 'LLM & agentic AI', items: ['Gemini API', 'RAG', 'Tool calling', 'LangChain', 'pgvector'] },
+  { group: 'LLM & agentic AI', items: ['Gemini API', 'RAG', 'Tool calling', 'Agent evaluation', 'Verifier hardening', 'LangChain', 'pgvector'] },
   { group: 'Data', items: ['PySpark', 'Delta Lake', 'Databricks', 'Azure Data Factory', 'Power BI', 'Tableau'] },
   { group: 'Software', items: ['Next.js', 'React', 'FastAPI', 'REST APIs', 'Supabase', 'PostgreSQL'] },
   { group: 'Infrastructure & edge', items: ['Docker', 'Git', 'Linux', 'ESP32', 'Raspberry Pi', 'Kotlin'] },
@@ -200,6 +221,12 @@ export const deck: DeckEntry[] = [
       { t: 'SSC · 2021', d: 'Shivshankar Vidyamandir, Rawande. 88%.' },
     ] },
     kicker: 'Education · card 4', title: 'Where I studied', text: 'B.Tech in Computer Engineering with AI/ML Honours at Sanjivani College of Engineering, Kopargaon (SPPU), CGPA 8.98. HSC 82% (2023) and SSC 88% (2021).',
+  },
+  {
+    id: 'nexus-engine',
+    face: { kind: 'info', kicker: 'How it works', title: 'NEXUS', rows: nexusSteps.map((s) => ({ t: s.t, d: s.d })) },
+    kicker: 'Under the hood · NEXUS', title: 'A score worth trusting.', text: nexusSteps.map((s) => `${s.t}: ${s.d}`).join(' '),
+    links: [{ label: 'Architecture ↗', href: 'https://github.com/pranav-deokar/nexus-agent-eval/blob/main/docs/architecture.md' }, { label: 'Methodology ↗', href: 'https://github.com/pranav-deokar/nexus-agent-eval/blob/main/docs/methodology.md' }],
   },
   {
     id: 'aqua-layers',

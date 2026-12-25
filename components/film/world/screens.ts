@@ -6,7 +6,7 @@ const MONO = '"JetBrains Mono", ui-monospace, monospace';
 
 const imgs: Record<string, HTMLImageElement> = {};
 export function preload() {
-  const list: Record<string, string> = { fin: media.fin.src, grid: media.grid.src, atom: media.atom.src, aqua: media.aquaApp.src, aquaF: media.aquaFront.src };
+  const list: Record<string, string> = { nexus: media.nexus.src, fin: media.fin.src, grid: media.grid.src, atom: media.atom.src, aqua: media.aquaApp.src, aquaF: media.aquaFront.src };
   Object.entries(list).forEach(([k, src]) => { const i = new Image(); i.src = src; imgs[k] = i; });
 }
 
@@ -20,13 +20,13 @@ function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, m
   return y + lh;
 }
 
-const shots = ['aqua', 'fin', 'grid', 'atom'];
+const shots = projects.map((p) => p.id);
 
 /** One project slide on the monitor, drawn at horizontal offset `dx` with alpha. */
 function slide(g: CanvasRenderingContext2D, i: number, dx: number, alpha: number, W: number, H: number) {
   const p = projects[i];
   g.save(); g.globalAlpha = alpha; g.translate(dx, 0);
-  g.fillStyle = '#d9a35b'; g.font = `500 22px ${MONO}`; g.fillText(`${p.index} / 04  ·  ${p.kind.toUpperCase()}`, 90, 190);
+  g.fillStyle = '#d9a35b'; g.font = `500 22px ${MONO}`; g.fillText(`${p.index} / ${String(projects.length).padStart(2, '0')}  ·  ${p.kind.toUpperCase()}`, 90, 190);
   g.fillStyle = '#f2ebde'; g.font = `300 104px ${SERIF}`;
   const ty = wrap(g, p.title, 90, 310, 760, 108);
   g.fillStyle = 'rgba(242,235,222,.68)'; g.font = `400 30px ${SANS}`;

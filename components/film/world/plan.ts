@@ -79,10 +79,12 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 2. monitor: projects */
   projects.forEach((p, i) => out.push({
-    stop: 'work', cam: [[0, 0.99, 1.85], [0, 0.98, -0.5]], travel: i ? STEP : STOP, hold: H + 8, ch: { mon: i, monOn: 1 },
+    stop: 'work', cam: [[0, 0.99, 1.85], [0, 0.98, -0.5]], travel: i ? STEP : STOP, hold: H + (p.id === 'nexus' ? 32 : 8), ch: { mon: i, monOn: 1 },
     card: {
-      kicker: `${p.index} / 04 · ${p.kind}`, title: p.title, text: p.lead + ' ' + p.note, chips: p.stack,
+      kicker: `${p.index} / ${String(projects.length).padStart(2, '0')} · ${p.kind}`, title: p.title, text: p.lead + ' ' + p.note, chips: p.stack,
+      ...(p.id === 'nexus' ? { stats: [{ v: 7, d: 0, l: 'Task families' }, { v: 3, d: 0, l: 'Verifier levels' }, { v: 7, d: 0, l: 'Audit probes' }] } : {}),
       links: [
+        ...(p.id === 'nexus' ? [{ label: 'Methodology ↗', href: 'https://github.com/pranav-deokar/nexus-agent-eval/blob/main/docs/methodology.md' }] : []),
         ...(p.live ? [{ label: 'Live site ↗', href: p.live }] : []),
         ...(p.repo ? [{ label: 'Source ↗', href: p.repo }] : []),
       ],

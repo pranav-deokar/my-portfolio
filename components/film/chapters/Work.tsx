@@ -1,5 +1,5 @@
 'use client';
-import { aquaLayers, finSteps, gridFeatures, gridPipeline, atomRoles, projects, media } from '../data/content';
+import { aquaLayers, finSteps, gridFeatures, gridPipeline, atomRoles, nexusSteps, projects, media } from '../data/content';
 import { inspect } from '../data/util';
 
 type P = (typeof projects)[number];
@@ -109,7 +109,7 @@ function Sprite() {
 
 /* ───────────────────────── 01 AquaSweep ───────────────────────── */
 function Aqua() {
-  const p = projects[0];
+  const p = projects.find((p) => p.id === 'aqua')!;
   return (
     <article id="aqua" className="proj aqua" data-tone="petrol">
       <div className="ptrack" data-track data-steps={aquaLayers.length}>
@@ -163,7 +163,7 @@ function Aqua() {
 
 /* ───────────────────────── 02 FinPilot ───────────────────────── */
 function Fin() {
-  const p = projects[1];
+  const p = projects.find((p) => p.id === 'fin')!;
   return (
     <article id="finpilot" className="proj fin" data-tone="gold">
       <div className="ptrack" data-track data-steps={finSteps.length}>
@@ -192,7 +192,7 @@ function Fin() {
 
 /* ───────────────────────── 03 Transformer ───────────────────────── */
 function Grid() {
-  const p = projects[2];
+  const p = projects.find((p) => p.id === 'grid')!;
   return (
     <article id="transformer" className="proj grid" data-tone="petrol">
       <div className="ptrack" data-track data-steps={gridPipeline.length}>
@@ -224,7 +224,7 @@ function Grid() {
 
 /* ───────────────────────── 04 AtomQuest ───────────────────────── */
 function Atom() {
-  const p = projects[3];
+  const p = projects.find((p) => p.id === 'atom')!;
   return (
     <article id="atomquest" className="proj atom" data-tone="ember">
       <div className="ptrack" data-track data-steps={atomRoles.length}>
@@ -250,14 +250,40 @@ function Atom() {
   );
 }
 
+function Nexus() {
+  const p = projects.find((p) => p.id === 'nexus')!;
+  return (
+    <article id="nexus" className="proj fin" data-tone="gold">
+      <div className="ptrack" data-track data-steps={nexusSteps.length}>
+        <div className="psticky">
+          <Head p={p} />
+          <ol className="fsteps">
+            {nexusSteps.map((s, i) => (
+              <li key={s.n} data-i={i}><span>{s.n}</span><div><h4>{s.t}</h4><p>{s.d}</p></div></li>
+            ))}
+            <i className="fline" aria-hidden="true" />
+          </ol>
+          <Shot m={media.nexus} tilt={-0.15} label="System architecture, drawn from the NEXUS repository documentation" />
+          <ul className="facts">
+            <li><b data-count="7">7</b><span>task families</span></li>
+            <li><b data-count="3">3</b><span>verifier levels</span></li>
+            <li><b data-count="7">7</b><span>audit probes</span></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function Work() {
   return (
     <section id="work" className="work" data-scene>
       <Sprite />
       <div className="wrap workhead">
         <p className="eyebrow" data-split="lines">02 · Selected work</p>
-        <h2 className="statement" data-split="chars">Four systems, each built end to end.</h2>
+        <h2 className="statement" data-split="chars">Five systems, each built end to end.</h2>
       </div>
+      <Nexus />
       <Aqua />
       <Fin />
       <Grid />

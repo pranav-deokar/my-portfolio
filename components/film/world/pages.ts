@@ -46,14 +46,14 @@ function loadImg(key: string, src: string, cors = false) {
   i.src = src; imgs[key] = i; return i;
 }
 export function preload(docs: Doc[]) {
-  loadImg('fin', media.fin.src); loadImg('grid', media.grid.src); loadImg('atom', media.atom.src); loadImg('aqua', media.aquaApp.src);
+  loadImg('nexus', media.nexus.src); loadImg('fin', media.fin.src); loadImg('grid', media.grid.src); loadImg('atom', media.atom.src); loadImg('aqua', media.aquaApp.src);
   docs.forEach((d) => d.image && !/\.(pdf|mp4|webm|mov)(\?|$)/i.test(d.image) && loadImg('doc:' + d.id, d.image, true));
 }
 const okImg = (k: string) => { const i = imgs[k]; return i && i.complete && i.naturalWidth ? i : null; };
 export const getImg = okImg;
 
 /* ───────────────── monitor ───────────────── */
-const shots = ['aqua', 'fin', 'grid', 'atom'];
+const shots = projects.map((p) => p.id);
 export const SW = 1920, SH = 1080;
 
 function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
@@ -65,7 +65,7 @@ function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
   g.fillStyle = 'rgba(242,235,222,.06)'; g.fillRect(0, 0, SW, 64);
   ['#c9674a', GOLD, '#8aa07a'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(46 + k * 34, 32, 9, 0, 6.3); g.fill(); });
   g.fillStyle = 'rgba(242,235,222,.5)'; g.font = `500 20px ${MONO}`; g.fillText('selected-work — pranav.dev', SW / 2 - 150, 39);
-  g.fillStyle = GOLD; g.font = `500 22px ${MONO}`; g.fillText(`${p.index} / 04  ·  ${p.kind.toUpperCase()}  ·  ${p.year}`, 90, 180);
+  g.fillStyle = GOLD; g.font = `500 22px ${MONO}`; g.fillText(`${p.index} / ${String(projects.length).padStart(2, '0')}  ·  ${p.kind.toUpperCase()}  ·  ${p.year}`, 90, 180);
   g.fillStyle = CREAM; g.font = `300 104px ${SERIF}`;
   const ty = wrap(g, p.title, 90, 300, 780, 108);
   g.fillStyle = 'rgba(242,235,222,.7)'; g.font = `400 29px ${SANS}`;
@@ -93,7 +93,7 @@ function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
     else g.drawImage(im, fx + 8, fy + 8, fw - 16, fh - 16);
   } else { g.fillStyle = '#1b1815'; g.fillRect(fx, fy, fw, fh); }
   g.restore();
-  g.fillStyle = 'rgba(242,235,222,.4)'; g.font = `500 17px ${MONO}`; g.fillText(i === 0 ? 'ORIGINAL ANDROID CONTROL INTERFACE' : i === 2 ? 'RENDERED FROM SOURCE' : 'PUBLIC LANDING PAGE', fx, fy + fh + 34);
+  g.fillStyle = 'rgba(242,235,222,.4)'; g.font = `500 17px ${MONO}`; g.fillText(p.id === 'nexus' ? 'SYSTEM ARCHITECTURE · FROM REPOSITORY' : p.id === 'aqua' ? 'ORIGINAL ANDROID CONTROL INTERFACE' : p.id === 'grid' ? 'RENDERED FROM SOURCE' : 'PUBLIC LANDING PAGE', fx, fy + fh + 34);
   return hits;
 }
 
@@ -105,7 +105,7 @@ export class Slides {
     this.redraw();
   }
   redraw() { this.canvases.forEach((c, i) => { const g = c.getContext('2d')!; g.setTransform(this.s, 0, 0, this.s, 0, 0); this.hits[i] = drawSlide(g, i); }); }
-  /** pos 0..3 continuous, on 0..1 power. One slide leaves before the next arrives so text never overlaps. */
+  /** pos 0..projects.length-1 continuous, on 0..1 power. One slide leaves before the next arrives so text never overlaps. */
   compose(g: CanvasRenderingContext2D, pos: number, on: number) {
     g.fillStyle = '#0a0908'; g.fillRect(0, 0, SW, SH);
     const n = projects.length, a = Math.min(n - 1, Math.floor(pos + 1e-6)), f = pos - a;
