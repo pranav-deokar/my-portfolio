@@ -67,7 +67,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 0b. the photo frame: about */
   out.push({
-    stop: 'about', cam: [[1.42, 0.7, 0.95], [1.62, 0.3, -0.78]], travel: STOP, hold: 64, ch: {},
+    stop: 'about', cam: [[2.3, 0.7, 0.95], [2.55, 0.25, -0.8]], travel: STOP, hold: 64, ch: {},
     card: { kicker: 'About', title: identity.fullName, text: 'Computer engineering student at Sanjivani College of Engineering, Kopargaon (SPPU), AI/ML Honours, CGPA 8.98. Data engineering intern at Celebal Technologies in summer 2026. Based near Kopargaon.' },
   });
 
@@ -79,7 +79,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 2. monitor: projects */
   projects.forEach((p, i) => out.push({
-    stop: 'work', cam: [[0, 0.99, 2.0], [0, 0.98, -0.5]], travel: i ? STEP : STOP, hold: H + 8, ch: { mon: i, monOn: 1 },
+    stop: 'work', cam: [[0, 0.99, 1.85], [0, 0.98, -0.5]], travel: i ? STEP : STOP, hold: H + 8, ch: { mon: i, monOn: 1 },
     card: {
       kicker: `${p.index} / 04 · ${p.kind}`, title: p.title, text: p.lead + ' ' + p.note, chips: p.stack,
       links: [
@@ -98,7 +98,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
   out.push({ stop: 'research', cam: nbCam, travel: STEP, hold: H, ch: { nb: 3 }, card: { kicker: 'Speed and honesty', title: 'What this is not.', text: 'These are model-evaluation figures, not a measured autonomous retrieval rate. Field trials have not been carried out yet.', stats: [{ v: 75, d: 0, l: 'Latency per frame', s: 'ms' }, { v: 13.33, d: 2, l: 'Frames per second', s: 'fps' }] } });
 
   /* 4. registry book: documented record */
-  const regCam = (n: number): [V3, V3] => [[2.3 + (n > 0 ? 0 : 0.0), 1.3, 1.05], [2.34, 0.05, 0.0]];
+  const regCam = (n: number): [V3, V3] => [[2.12, 1.12, 0.9], [2.28, 0.05, 0.0]];
   out.push({ stop: 'evidence', cam: regCam(0), travel: STOP, hold: H - 8, ch: { reg: 0, nb: 0 }, card: { kicker: 'The red book', title: 'The documented record.', text: 'A registered design, an accepted paper and every certificate and recognition, kept in one place.' } });
   const pg = (i: number) => pages[i];
   const pgTitle = (s?: PageSpec) => (!s ? '' : s.kind === 'design' ? 'Registered industrial design' : s.kind === 'icip' ? 'ICIP 2027 acceptance' : s.doc.title);
@@ -144,7 +144,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 6b. card box: rights, recognition and the rest */
   deck.forEach((c, i) => out.push({
-    stop: 'cards', cam: [[-0.58, 1.0, 0.84], [-0.6, 0.42, -0.16]], travel: i ? 30 : STOP, hold: i < 2 ? 30 : 24, ch: i ? { deck: i } : { deck: i, shelf: 11 },
+    stop: 'cards', cam: [[-2.68, 1.0, 0.72], [-2.72, 0.42, -0.62]], travel: i ? 30 : STOP, hold: i < 2 ? 30 : 24, ch: i ? { deck: i } : { deck: i, shelf: 11 },
     card: { kicker: c.kicker, title: c.title, text: c.text, links: c.links },
   }));
 
@@ -156,7 +156,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 8. phone: contact */
   out.push({
-    stop: 'contact', cam: [[-0.3, 0.6, 2.35], [-0.3, 0.5, 1.5]], travel: STOP, hold: 150, ch: { phone: 1, lap: 0 },
+    stop: 'contact', cam: [[-0.3, 0.6, 2.1], [-0.3, 0.5, 1.5]], travel: STOP, hold: 150, ch: { phone: 1, lap: 0 },
     card: {
       kicker: 'Pick up the phone', title: 'Say hello.', text: 'Open to AI/ML, data science, analytics engineering and AI-native software roles. Everything on the phone is tappable.',
       links: [

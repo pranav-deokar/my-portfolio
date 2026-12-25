@@ -4,7 +4,7 @@
 .room-gl-host { position: absolute; inset: 0; }
 .room-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .room-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 95% at 50% 46%, transparent 58%, rgba(5, 4, 3, 0.62) 100%), linear-gradient(180deg, rgba(5,4,3,.35), transparent 18%, transparent 78%, rgba(5,4,3,.4)); }
-.room .room-anchor { position: absolute; left: 0; width: 1px; pointer-events: none; }
+.room .room-anchor { position: absolute; left: 0; width: 1px; pointer-events: none; margin: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
 
 /* captions that belong to whatever the camera is looking at */
 .rc { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(44px, 9vh, 96px); width: min(460px, calc(100vw - var(--pad) * 2)); padding: 24px 28px 26px; border-radius: 20px; background: linear-gradient(160deg, rgba(40, 28, 18, 0.72), rgba(14, 10, 7, 0.8)); border: 1px solid rgba(241, 214, 162, 0.16); box-shadow: 0 40px 80px -40px #000, inset 0 1px 0 rgba(255, 236, 200, 0.08); backdrop-filter: blur(14px) saturate(1.1); will-change: transform, opacity; }

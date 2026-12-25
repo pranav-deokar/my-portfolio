@@ -21,9 +21,11 @@ export default function Room({ onFail }: { onFail: () => void }) {
   useEffect(() => {
     const ac = new AbortController();
     (async () => {
-      const g = (u: string) => raceTo(getJson(u, ac.signal), 3500, null);
+      /* warm the cache for the 3D props while the data loads */
+      ['AnisotropyBarnLamp', 'ChronographWatch', 'BoomBox', 'DiffuseTransmissionPlant'].forEach((m) => fetch(`/models/${m}.glb`, { signal: ac.signal }).catch(() => {}));
+      const g = (u: string) => raceTo(getJson(u, ac.signal), 2000, null);
       const [certs, ach, soc, gh] = await Promise.all([g('/api/certifications'), g('/api/achievements'), g('/api/socials'), g('/api/github-activity')]);
-      await raceTo(fontsReady(), 2500, undefined);
+      await raceTo(fontsReady(), 1200, undefined);
       if (ac.signal.aborted) return;
       const list = (v: unknown) => (Array.isArray(v) ? (v as Item[]) : []);
       const docs = [...list(certs), ...list(ach)].filter((d) => d.title && d.visible !== false).map(toDoc);
@@ -147,7 +149,7 @@ export default function Room({ onFail }: { onFail: () => void }) {
         )}
         <div className="room-prog" aria-hidden="true"><i /></div>
       </div>
-      {plan && plan.stops.map((st) => <div key={st.id} id={st.id} className="room-anchor" aria-hidden="true" style={{ position: 'absolute', top: `${st.at}svh`, height: `${Math.max(1, st.end - st.at)}svh` }} />)}
+      {plan && plan.stops.map((st, i) => <div key={st.id} id={st.id} className="room-anchor" aria-hidden="true" style={{ position: 'absolute', top: `${st.at}svh`, height: `${Math.max(1, st.end - st.at) + (i === plan.stops.length - 1 ? 100 : 0)}svh` }} />)}
     </section>
   );
 }

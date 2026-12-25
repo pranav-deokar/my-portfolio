@@ -12,7 +12,7 @@ export const identity = {
   email: 'pranavdeokar6@gmail.com',
   github: 'https://github.com/pranav-deokar',
   /** Portrait shown in the photo frame on the desk. Replace this one file to update it. */
-  photo: '/profile.jpeg',
+  photo: '' as string, // e.g. '/portrait.jpg'. Empty shows an empty frame.
   linkedin: 'https://www.linkedin.com/in/pranav-deokar',
 };
 

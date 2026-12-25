@@ -130,16 +130,18 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const coarse = matchMedia('(pointer: coarse)').matches;
   const dpr = window.devicePixelRatio || 1;
-  /* never render below 1.5x on desktop: supersampling is what keeps edges and small text crisp on 1x screens */
-  const basePR = coarse ? Math.min(Math.max(dpr, 1.25), 2) : Math.min(Math.max(dpr, 1.5), 2);
+  /* render at the screen's native density (never below 1.3x), so nothing is ever upscaled; ?q=max pins it */
+  const pinned = /[?&]q=max\b/.test(location.search);
+  const basePR = coarse ? Math.min(Math.max(dpr, 1.25), 2.5) : Math.min(Math.max(dpr, 1.3), 2);
+  const floorPR = Math.min(basePR, Math.max(1.25, Math.min(dpr, 1.5)));
   renderer.setPixelRatio(basePR);
   ANI = Math.min(16, renderer.capabilities.getMaxAnisotropy());
   PS = coarse ? 1.2 : 1.5;
   const Q = coarse
     ? { scr: 1, board: 1, note: 1, spine: 1.5, cover: 1, phone: 1.5, lap: 1.25, card: 1.5 }
-    : { scr: 1.34, board: 1.5, note: 1.34, spine: 2, cover: 1.5, phone: 2, lap: 1.6, card: 2 };
+    : { scr: 1.34, board: 1.25, note: 1.34, spine: 2, cover: 1.5, phone: 2, lap: 1.6, card: 2 };
   renderer.setSize(W, H, false);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.domElement.className = 'room-gl'; renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
@@ -349,18 +351,24 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
 
 
   /* ───────── photo frame: about ───────── */
-  const frameG = new THREE.Group(); frameG.position.set(1.62, 0.004, -0.78); frameG.rotation.y = -0.12; scene.add(frameG); tag(frameG, 'about');
+  const frameG = new THREE.Group(); frameG.position.set(2.55, 0.004, -0.8); frameG.rotation.y = -0.12; scene.add(frameG); tag(frameG, 'about');
   const tilt = new THREE.Group(); tilt.rotation.x = -0.13; frameG.add(tilt);
-  const ptx = new THREE.TextureLoader().load(identity.photo); ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI;
+  const ptx = identity.photo ? new THREE.TextureLoader().load(identity.photo) : null; if (ptx) { ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI; }
   const fw = matte('#2b1c12', 0.45);
-  mk(new RoundedBoxGeometry(0.35, 0.45, 0.026, 2, 0.006), fw, 0, 0.225, 0, {}, tilt);
-  mk(new THREE.PlaneGeometry(0.31, 0.41), matte('#e9dfc8', 0.9), 0, 0.225, 0.0135, { shadow: false }, tilt);
-  mk(new THREE.PlaneGeometry(0.27, 0.36), new THREE.MeshStandardMaterial({ map: ptx, roughness: 0.5, emissiveMap: ptx, emissive: '#ffffff', emissiveIntensity: 0.28 }), 0, 0.225, 0.0145, { shadow: false }, tilt);
-  mk(new THREE.BoxGeometry(0.03, 0.34, 0.012), fw, 0, 0.17, -0.07, { rx: 0.42 }, frameG);
-  pl('#ffd2a0', 1.6, 1.6, 1.55, 0.75, -0.05);
+  mk(new RoundedBoxGeometry(0.5, 0.37, 0.026, 2, 0.006), fw, 0, 0.185, 0, {}, tilt);
+  mk(new THREE.PlaneGeometry(0.46, 0.33), matte('#b3a78d', 0.95), 0, 0.185, 0.0135, { shadow: false }, tilt);
+  const pw = 0.4, ph = 0.28;
+  const emptyTex = ct(400, 280, (g) => {
+    g.fillStyle = '#a89c82'; g.fillRect(0, 0, 400, 280);
+    g.strokeStyle = 'rgba(90,60,30,.45)'; g.setLineDash([7, 6]); g.lineWidth = 2; g.strokeRect(14, 14, 372, 252);
+    g.fillStyle = 'rgba(70,50,30,.6)'; g.textAlign = 'center'; g.font = `500 15px ${P.MONO}`; g.fillText('PORTRAIT · TO BE ADDED', 200, 146);
+  }, true, 2).t;
+  mk(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial(ptx ? { map: ptx, roughness: 0.5, emissiveMap: ptx, emissive: '#ffffff', emissiveIntensity: 0.28 } : { map: emptyTex, roughness: 0.9 }), 0, 0.185, 0.0145, { shadow: false }, tilt);
+  mk(new THREE.BoxGeometry(0.03, 0.2, 0.012), fw, 0, 0.1, -0.1, { rx: 0.3 }, frameG);
+  pl('#ffd2a0', 0.45, 1.2, 2.55, 0.6, -0.3);
 
   /* ───────── card box: rights, recognition and the rest ───────── */
-  const boxG = new THREE.Group(); boxG.position.set(-0.6, 0, -0.14); scene.add(boxG); tag(boxG, 'cards');
+  const boxG = new THREE.Group(); boxG.position.set(-2.72, 0, -0.62); scene.add(boxG); tag(boxG, 'cards');
   const boxM = matte('#4a3220', 0.55), boxW = 0.27, boxD = 0.22;
   mk(new THREE.BoxGeometry(boxW, 0.012, boxD), boxM, 0, 0.006, 0, {}, boxG);
   mk(new THREE.BoxGeometry(boxW, 0.14, 0.012), boxM, 0, 0.07, -boxD / 2, {}, boxG);
@@ -411,7 +419,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const dust = new THREE.Points(dG, new THREE.PointsMaterial({ color: '#ffd9a8', size: 0.016, map: sprite, transparent: true, opacity: 0.4, depthWrite: false })); dust.frustumCulled = false; scene.add(dust);
 
   /* ───────── post ───────── */
-  const msaa = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 });
+  const msaa = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: coarse || basePR >= 1.9 ? 2 : 4 });
   const composer = new EffectComposer(renderer, msaa); composer.setPixelRatio(basePR); composer.setSize(W, H);
   composer.addPass(new RenderPass(scene, cam));
   const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.6, 0.95); composer.addPass(bloom);
@@ -470,18 +478,30 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   };
 
   /* ───────── per-frame ───────── */
-  let monKey = '', boardKey = '';
+  let monKey = '', boardKey = '', shadowKey = '';
   const tmp = new THREE.Vector3(), tgt = new THREE.Vector3();
-  let qstage = 0;
+  const recent: number[] = []; let lastQ = 0;
   const setPR = (v: number) => { renderer.setPixelRatio(v); composer.setPixelRatio(v); resize(host.clientWidth || W, host.clientHeight || H); };
-  const resize = (w: number, h: number) => { renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); bloom.setSize(w, h); };
+  const resize = (w: number, h: number) => { renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); const pr = renderer.getPixelRatio(); bloom.setSize(Math.round(w * pr * 0.5), Math.round(h * pr * 0.5)); host.dataset.pr = pr.toFixed(2); };
 
   const update: RoomApi['update'] = (x, ptr, t, dt) => {
-    ema += (dt - ema) * 0.05; frames++;
-    if (qstage === 0 && frames > 120 && ema > 0.034) { qstage = 1; setPR(Math.max(1, basePR * 0.75)); }
-    else if (qstage === 1 && frames > 300 && ema > 0.04) { qstage = 2; lowered = true; setPR(1); bloom.enabled = false; }
+    frames++;
+    /* adaptive quality: judged only after start-up, on the median frame time, and never below native sharpness */
+    if (frames > 200 && !pinned && !reduced) {
+      recent.push(dt); if (recent.length > 90) recent.shift();
+      if (recent.length === 90 && frames - lastQ > 150) {
+        const med = [...recent].sort((a, b) => a - b)[45];
+        if (med > 0.045) {
+          lastQ = frames; recent.length = 0;
+          if (bloom.enabled) { bloom.enabled = false; lowered = true; }
+          else if (renderer.getPixelRatio() > floorPR + 0.01) setPR(Math.max(floorPR, renderer.getPixelRatio() * 0.88));
+        }
+      }
+    }
+    if (frames < 90 || pending > 0) renderer.shadowMap.needsUpdate = true;
     const ev = evalPlan(plan, x), ch = ev.ch;
     curStop = ev.e > 0.5 ? ev.to.stop : ev.from.stop;
+    const sk = Object.values(ch).map((v) => Math.round(v * 60)).join(','); if (sk !== shadowKey) { shadowKey = sk; renderer.shadowMap.needsUpdate = true; }
     lastCh.mon = ch.mon; lastCh.monOn = ch.monOn; lastCh.lap = ch.lap; lastCh.phone = ch.phone; lastCh.reg = ch.reg;
 
     /* camera */
@@ -503,7 +523,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
     (bulbMesh.material as THREE.MeshBasicMaterial).color.setScalar(0.3 + 0.7 * warm);
 
     /* monitor */
-    const mk2 = `${Math.round(ch.mon * 60)}|${Math.round(ch.monOn * 50)}`;
+    const mk2 = `${Math.round(ch.mon * 40)}|${Math.round(ch.monOn * 40)}`;
     if (mk2 !== monKey) { monKey = mk2; slides.compose(mon.g, ch.mon, ch.monOn); mon.t.needsUpdate = true; }
     screenLight.intensity = 2.0 * ch.monOn;
 
