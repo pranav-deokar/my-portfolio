@@ -1,0 +1,58 @@
+/* ───────── the room is the site ───────── */
+.room { position: relative; background: #0a0807; }
+.room-pin { position: sticky; top: 0; height: 100svh; overflow: clip; background: #0a0807; }
+.room-gl-host { position: absolute; inset: 0; }
+.room-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.room-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 95% at 50% 46%, transparent 58%, rgba(5, 4, 3, 0.62) 100%), linear-gradient(180deg, rgba(5,4,3,.35), transparent 18%, transparent 78%, rgba(5,4,3,.4)); }
+.room .room-anchor { position: absolute; left: 0; width: 1px; pointer-events: none; }
+
+/* captions that belong to whatever the camera is looking at */
+.rc { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(44px, 9vh, 96px); width: min(460px, calc(100vw - var(--pad) * 2)); padding: 24px 28px 26px; border-radius: 20px; background: linear-gradient(160deg, rgba(40, 28, 18, 0.72), rgba(14, 10, 7, 0.8)); border: 1px solid rgba(241, 214, 162, 0.16); box-shadow: 0 40px 80px -40px #000, inset 0 1px 0 rgba(255, 236, 200, 0.08); backdrop-filter: blur(14px) saturate(1.1); will-change: transform, opacity; }
+.rc-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+.rc-t { font-family: var(--display); font-weight: 300; font-size: clamp(30px, 3.2vw, 52px); line-height: 1.02; letter-spacing: -0.03em; color: var(--gold-hi); margin: 10px 0 12px; font-variation-settings: 'opsz' 144; }
+.rc-p { font-size: clamp(13px, 1vw, 15.5px); line-height: 1.6; color: var(--dim); }
+.rc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.rc-stats b { display: block; font-family: var(--display); font-weight: 300; font-size: clamp(34px, 3.4vw, 56px); line-height: 1; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.rc-stats small { font-size: 0.42em; color: var(--gold); margin-left: 3px; letter-spacing: 0; }
+.rc-stats div > span { display: block; margin-top: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.rc-chips li { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; padding: 6px 11px; border: 1px solid rgba(217, 163, 91, 0.4); border-radius: 30px; color: rgba(236, 230, 218, 0.85); }
+.rc-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.rc-links a, .rc-links button { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; padding: 10px 16px; border-radius: 30px; border: 1px solid rgba(217, 163, 91, 0.55); color: var(--gold-hi); transition: background 0.3s, color 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.rc-links a:hover, .rc-links button:hover { background: var(--gold); color: #1a130b; transform: translateY(-2px); }
+.rc-fine { margin-top: 16px; font-size: 10.5px; line-height: 1.5; color: var(--faint); }
+
+/* the opening: the name sits at the side, the room fills the rest */
+.rc-hero { left: var(--pad); bottom: auto; top: 50%; margin-top: -170px; width: min(560px, 46vw); background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; }
+.rc-hero .rc-t { font-size: clamp(54px, 7.4vw, 128px); line-height: 0.92; margin: 14px 0 22px; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.6); }
+.rc-hero .rc-p { max-width: 38ch; font-size: clamp(14px, 1.15vw, 18px); color: rgba(236, 230, 218, 0.78); text-shadow: 0 2px 20px rgba(0,0,0,.8); }
+.rc-scroll { display: flex; align-items: center; gap: 14px; margin-top: 34px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.rc-scroll i { width: 1px; height: 46px; background: linear-gradient(var(--gold), transparent); animation: rcdrop 2.2s cubic-bezier(0.6, 0, 0.2, 1) infinite; transform-origin: top; }
+@keyframes rcdrop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* objects, as an index on the right */
+.room-rail { position: absolute; z-index: 4; right: clamp(12px, 2vw, 28px); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
+.room-rail button { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 7px 0; color: var(--faint); font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+.room-rail span { opacity: 0; transform: translateX(8px); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; }
+.room-rail button:hover span, .room-rail button.is-on span { opacity: 1; transform: none; }
+.room-rail button.is-on { color: var(--gold-hi); }
+.room-rail i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor; transition: background 0.3s, transform 0.4s, box-shadow 0.4s; flex: none; }
+.room-rail button.is-on i { background: var(--gold); transform: scale(1.5); box-shadow: 0 0 14px 3px rgba(217, 163, 91, 0.6); }
+.room-prog { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(236, 230, 218, 0.08); }
+.room-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--ember), var(--gold)); transform-origin: left; transform: scaleX(0); }
+.room-gl-host.is-hot { cursor: pointer; }
+
+@media (max-width: 760px) {
+  .rc { left: 12px; right: 12px; width: auto; bottom: 12px; padding: 16px 18px 18px; border-radius: 16px; }
+  .rc-t { font-size: clamp(26px, 8vw, 36px); margin: 6px 0 8px; }
+  .rc-p { font-size: 12.5px; line-height: 1.5; }
+  .rc-chips { margin-top: 10px; gap: 5px; } .rc-chips li { font-size: 9.5px; padding: 4px 9px; }
+  .rc-links { margin-top: 12px; gap: 6px; } .rc-links a, .rc-links button { font-size: 10px; padding: 8px 12px; }
+  .rc-stats { gap: 10px 14px; margin-top: 12px; padding-top: 12px; } .rc-stats b { font-size: 30px; }
+  .rc-fine { display: none; }
+  .rc-hero { top: 15%; bottom: auto; left: var(--pad); right: var(--pad); width: auto; margin-top: 0; padding: 0; }
+  .rc-hero .rc-t { font-size: clamp(50px, 17vw, 84px); }
+  .rc-scroll { display: none; }
+  .room-rail { display: none; }
+}
+@media (max-height: 560px) and (orientation: landscape) { .rc { padding: 14px 18px; } .rc-p { display: none; } }

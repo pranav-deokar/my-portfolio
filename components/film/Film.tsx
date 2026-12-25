@@ -7,6 +7,7 @@ import { motion, clamp } from './motion/store';
 import { direct } from './motion/director';
 import { Stage } from './stage/Stage';
 import { chapters, identity } from './data/content';
+import { roomChapters } from './world/plan';
 import Cursor from './ui/Cursor';
 import './film.css';
 
@@ -14,7 +15,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Mode = 'boot' | 'gl' | 'static';
 
-export default function Film({ children }: { children: ReactNode }) {
+export default function Film({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
+  const chs: ReadonlyArray<{ id: string; label: string }> = bare ? roomChapters : chapters;
   const root = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -42,7 +44,7 @@ export default function Film({ children }: { children: ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     /* ---------- WebGL stage ---------- */
-    try {
+    if (bare) { motion.glOk = true; setMode('gl'); } else try {
       stage = new Stage(holder.current!);
       motion.glOk = true;
       setMode('gl');
@@ -118,8 +120,9 @@ export default function Film({ children }: { children: ReactNode }) {
       if (motion.reduced) stage?.skipIntro();
       else stage?.playIntro();
     };
-    boot();
-    const safety = window.setTimeout(() => setReady(true), 6000);
+    let safetyMs = 6000;
+    if (bare) { const onReady = () => setReady(true); window.addEventListener('pf:ready', onReady); cleanups.push(() => window.removeEventListener('pf:ready', onReady)); safetyMs = 9000; } else boot();
+    const safety = window.setTimeout(() => setReady(true), safetyMs);
     cleanups.push(() => clearTimeout(safety));
 
     /* ---------- director + resize ---------- */
@@ -142,17 +145,16 @@ export default function Film({ children }: { children: ReactNode }) {
       (entries) => {
         entries.forEach((en) => {
           if (en.isIntersecting) {
-            const i = chapters.findIndex((c) => c.id === (en.target as HTMLElement).id);
+            const i = chs.findIndex((c) => c.id === (en.target as HTMLElement).id);
             if (i >= 0) setActive(i);
           }
         });
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    chapters.forEach((c) => {
-      const n = document.getElementById(c.id);
-      if (n) io.observe(n);
-    });
+    const observeChapters = () => chs.forEach((c) => { const n = document.getElementById(c.id); if (n) io.observe(n); });
+    observeChapters();
+    if (bare) { window.addEventListener('pf:ready', observeChapters); cleanups.push(() => window.removeEventListener('pf:ready', observeChapters)); }
     cleanups.push(() => io.disconnect());
 
     return () => {
@@ -180,23 +182,31 @@ export default function Film({ children }: { children: ReactNode }) {
     const node = document.getElementById(id);
     if (!node) return;
     const l = lenisRef.current;
-    if (l) l.scrollTo(node, { offset: 0, duration: 1.8, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+    const dist = Math.abs(node.getBoundingClientRect().top);
+    if (l) l.scrollTo(node, { offset: 0, duration: Math.min(3.6, Math.max(1.6, dist / 2400)), easing: (t: number) => 1 - Math.pow(1 - t, 4) });
     else node.scrollIntoView({ behavior: 'auto' });
   };
+
+  useEffect(() => {
+    const f = (e: Event) => go(String((e as CustomEvent).detail));
+    window.addEventListener('pf:goto', f);
+    return () => window.removeEventListener('pf:goto', f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div ref={root} className={`pf pf-${mode} ${ready ? 'pf-ready' : ''}`} data-mode={mode}>
       <div ref={holder} className="pf-stage" aria-hidden="true" />
       <div className="pf-progress" aria-hidden="true"><i /></div>
 
-      <a className="pf-skip" href="#capabilities">Skip to content</a>
+      <a className="pf-skip" href={bare ? '#main' : '#capabilities'}>Skip to content</a>
       <header className="pf-nav">
         <a href="#home" className="pf-mark" onClick={(e) => { e.preventDefault(); go('home'); }} aria-label="Pranav Deokar, back to the opening">
           <span>PD</span>
         </a>
         <p className="pf-where" aria-live="polite">
           <b>{String(active + 1).padStart(2, '0')}</b>
-          <span>{chapters[active].label}</span>
+          <span>{chs[active].label}</span>
         </p>
         <button className="pf-index" aria-expanded={menu} aria-controls="pf-menu" onClick={() => setMenu((v) => !v)} data-cursor="Index">
           <span>{menu ? 'Close' : 'Index'}</span>
@@ -206,7 +216,7 @@ export default function Film({ children }: { children: ReactNode }) {
 
       <nav id="pf-menu" className="pf-menu" aria-label="Chapters" hidden={!menu}>
         <ol>
-          {chapters.map((c, i) => (
+          {chs.map((c, i) => (
             <li key={c.id} style={{ ['--i' as string]: i }}>
               <a href={'#' + c.id} onClick={(e) => { e.preventDefault(); go(c.id); }} tabIndex={menu ? 0 : -1}>
                 <small>{String(i + 1).padStart(2, '0')}</small>
