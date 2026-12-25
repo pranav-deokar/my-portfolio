@@ -352,8 +352,9 @@ export function drawLaptop(g: CanvasRenderingContext2D, a: Activity, failed: boo
 export const CW = 420, CH = 588;
 export type DeckFace =
   | { kind: 'empty'; kicker: string; title: string; sub: string }
+  | { kind: 'image'; kicker: string; title: string; src: string; caption: string }
   | { kind: 'info'; kicker: string; title: string; rows: { t: string; d: string }[] };
-export function drawDeckCard(g: CanvasRenderingContext2D, f: DeckFace, i: number) {
+export function drawDeckCard(g: CanvasRenderingContext2D, f: DeckFace, i: number, img?: HTMLImageElement) {
   const tab = spineCols[i % spineCols.length];
   g.fillStyle = '#e8dcc2'; g.fillRect(0, 0, CW, CH);
   for (let n = 0; n < 1600; n++) { g.fillStyle = `rgba(120,90,50,${Math.random() * 0.05})`; g.fillRect(Math.random() * CW, Math.random() * CH, 1 + Math.random() * 3, 1 + Math.random() * 3); }
@@ -362,6 +363,16 @@ export function drawDeckCard(g: CanvasRenderingContext2D, f: DeckFace, i: number
   g.textAlign = 'left'; g.fillStyle = '#e8c88f'; g.font = `500 14px ${MONO}`; g.fillText(f.kicker.toUpperCase(), 26, 38);
   g.fillStyle = '#f4ecdb'; g.font = `300 34px ${SERIF}`; g.fillText(f.title, 26, 76);
   g.fillStyle = 'rgba(244,236,219,.5)'; g.font = `500 13px ${MONO}`; g.textAlign = 'right'; g.fillText(String(i + 1).padStart(2, '0'), CW - 26, 38); g.textAlign = 'left';
+  if (f.kind === 'image') {
+    const bx = 28, by = 112, bw = CW - 56, bh = CH - by - 52;
+    g.fillStyle = 'rgba(60,40,20,.12)'; g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+    if (img && img.naturalWidth) {
+      const k = Math.min(bw / img.naturalWidth, bh / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+      g.drawImage(img, bx + (bw - w) / 2, by + (bh - h) / 2, w, h);
+    }
+    g.fillStyle = '#5a4630'; g.textAlign = 'center'; g.font = `500 13px ${MONO}`; g.fillText(f.caption.toUpperCase(), CW / 2, CH - 22); g.textAlign = 'left';
+    return;
+  }
   if (f.kind === 'empty') {
     g.save(); g.setLineDash([9, 7]); g.strokeStyle = 'rgba(90,60,30,.55)'; g.lineWidth = 2; g.strokeRect(34, 132, CW - 68, 262); g.restore();
     g.strokeStyle = 'rgba(90,60,30,.4)'; g.lineWidth = 2;

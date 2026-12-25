@@ -12,7 +12,7 @@ export const identity = {
   email: 'pranavdeokar6@gmail.com',
   github: 'https://github.com/pranav-deokar',
   /** Portrait shown in the photo frame on the desk. Replace this one file to update it. */
-  photo: '' as string, // e.g. '/portrait.jpg'. Empty shows an empty frame.
+  photo: '/portrait.jpg' as string, // replace the file, or set '' for an empty frame
   linkedin: 'https://www.linkedin.com/in/pranav-deokar',
 };
 
@@ -164,17 +164,18 @@ export const resumes = [
  */
 export type DeckEntry = {
   id: string;
-  face: { kind: 'empty'; kicker: string; title: string; sub: string } | { kind: 'info'; kicker: string; title: string; rows: { t: string; d: string }[] };
+  face: { kind: 'empty'; kicker: string; title: string; sub: string } | { kind: 'image'; kicker: string; title: string; src: string; caption: string } | { kind: 'info'; kicker: string; title: string; rows: { t: string; d: string }[] };
   kicker: string;
   title: string;
   text: string;
-  links?: { label: string; href: string }[];
+  links?: { label: string; href?: string; inspect?: { src: string; alt: string } }[];
 };
 export const deck: DeckEntry[] = [
   {
     id: 'copyright',
-    face: { kind: 'empty', kicker: 'Intellectual property', title: 'Copyright', sub: 'Registration certificate goes here.' },
-    kicker: 'Intellectual property · card 1', title: 'Copyright', text: 'An empty card for now. The registration certificate will be filed here as soon as it is added.',
+    face: { kind: 'image', kicker: 'Intellectual property', title: 'Copyright', src: '/evidence/copyright-certificate.webp', caption: 'Registered 25 Aug 2026' },
+    kicker: 'Intellectual property · card 1', title: 'Copyright registered', text: 'AI-Based Student Performance Analyzer, an AI-powered student analytics system built with Python and Flask that predicts grades, flags at-risk students and suggests personalised actions. Registered on 25 August 2026 (certificate SW-2026023576, application SW-22769/2026-CO), co-authored with Ritesh Narendra Deshmukh and Dhanraj Mahendra Deshmukh.',
+    links: [{ label: 'View certificate', inspect: { src: '/evidence/copyright-certificate.webp', alt: 'Copyright Office, Government of India: registration certificate for AI-Based Student Performance Analyzer' } }],
   },
   {
     id: 'patent',

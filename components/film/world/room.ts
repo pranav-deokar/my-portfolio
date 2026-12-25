@@ -353,7 +353,7 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   /* ───────── photo frame: about ───────── */
   const frameG = new THREE.Group(); frameG.position.set(2.55, 0.004, -0.8); frameG.rotation.y = -0.12; scene.add(frameG); tag(frameG, 'about');
   const tilt = new THREE.Group(); tilt.rotation.x = -0.13; frameG.add(tilt);
-  const ptx = identity.photo ? new THREE.TextureLoader().load(identity.photo) : null; if (ptx) { ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI; }
+  const ptx = identity.photo ? new THREE.TextureLoader().load(identity.photo) : null; if (ptx) { ptx.colorSpace = THREE.SRGBColorSpace; ptx.anisotropy = ANI; ptx.repeat.set(1, 0.93); ptx.offset.set(0, 0.04); }
   const fw = matte('#2b1c12', 0.45);
   mk(new RoundedBoxGeometry(0.5, 0.37, 0.026, 2, 0.006), fw, 0, 0.185, 0, {}, tilt);
   mk(new THREE.PlaneGeometry(0.46, 0.33), matte('#b3a78d', 0.95), 0, 0.185, 0.0135, { shadow: false }, tilt);
@@ -381,7 +381,8 @@ export function createRoom(host: HTMLElement, W: number, H: number, plan: Plan, 
   const frontW = new THREE.Mesh(new THREE.BoxGeometry(boxW, 0.085, 0.012), [boxM, boxM, boxM, boxM, new THREE.MeshStandardMaterial({ map: lab, roughness: 0.5 }), boxM]); frontW.position.set(0, 0.0485, boxD / 2); frontW.castShadow = true; frontW.receiveShadow = true; boxG.add(frontW);
   const dcards: { m: THREE.Mesh; y0: number; z0: number }[] = [];
   deck.forEach((d, i) => {
-    const ft = ct(P.CW, P.CH, (g) => P.drawDeckCard(g, d.face, i), true, Q.card).t;
+    const fc = ct(P.CW, P.CH, (g) => P.drawDeckCard(g, d.face, i), true, Q.card), ft = fc.t;
+    if (d.face.kind === 'image') { const im = new Image(); im.onload = () => { P.drawDeckCard(fc.g, d.face, i, im); fc.t.needsUpdate = true; }; im.src = d.face.src; }
     const geo = new THREE.PlaneGeometry(0.2, 0.28); geo.translate(0, 0.14, 0);
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ft, roughness: 1, color: '#8f8778', side: THREE.DoubleSide }));
     const y0 = 0.02 + i * 0.022, z0 = 0.075 - i * 0.014;
