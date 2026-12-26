@@ -6,10 +6,10 @@ export default function Capabilities() {
       <div className="wrap">
         <p className="eyebrow" data-split="lines">01 · What I build</p>
         <h2 className="statement" data-split="chars">
-          Systems that perceive, reason and act.
+          Systems that can be tested and trusted.
         </h2>
         <p className="lede" data-split="lines">
-          I like the part of engineering where a model has to leave the notebook: it runs on a Raspberry Pi, answers over a user’s own data, or stops a pipeline before bad records get through.
+          I work where a model has to leave the notebook: checking that an agent benchmark can’t be gamed, answering over a user’s own documents, or stopping a pipeline before bad records get through.
         </p>
 
         <ol className="caplist">

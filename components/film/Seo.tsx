@@ -5,7 +5,7 @@ export default function Seo() {
   return (
     <div className="sr-only">
       <h1>{identity.name}, {identity.role}</h1>
-      <p>{identity.line}. Open to AI/ML, data science, analytics engineering and AI-native software engineering roles.</p>
+      <p>{identity.line}. Open to AI engineering, LLM evaluation and data engineering roles.</p>
       <h2>What I build</h2>
       <ul>{capabilities.map((c) => <li key={c.n}>{c.title}: {c.text} ({c.tags})</li>)}</ul>
       <h2>Projects</h2>

@@ -1,8 +1,9 @@
 'use client';
-import { aquaLayers, finSteps, gridFeatures, gridPipeline, atomRoles, projects, media } from '../data/content';
+import { aquaLayers, finSteps, gridFeatures, gridPipeline, nexusSteps, projects, media } from '../data/content';
 import { inspect } from '../data/util';
 
 type P = (typeof projects)[number];
+const pj = (id: string) => projects.find((x) => x.id === id)!;
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -107,9 +108,9 @@ function Sprite() {
   );
 }
 
-/* ───────────────────────── 01 AquaSweep ───────────────────────── */
+/* ───────────────────────── AquaSweep ───────────────────────── */
 function Aqua() {
-  const p = projects[0];
+  const p = pj('aqua');
   return (
     <article id="aqua" className="proj aqua" data-tone="petrol">
       <div className="ptrack" data-track data-steps={aquaLayers.length}>
@@ -163,7 +164,7 @@ function Aqua() {
 
 /* ───────────────────────── 02 FinPilot ───────────────────────── */
 function Fin() {
-  const p = projects[1];
+  const p = pj('fin');
   return (
     <article id="finpilot" className="proj fin" data-tone="gold">
       <div className="ptrack" data-track data-steps={finSteps.length}>
@@ -190,9 +191,9 @@ function Fin() {
   );
 }
 
-/* ───────────────────────── 03 Transformer ───────────────────────── */
+/* ───────────────────────── Transformer ───────────────────────── */
 function Grid() {
-  const p = projects[2];
+  const p = pj('grid');
   return (
     <article id="transformer" className="proj grid" data-tone="petrol">
       <div className="ptrack" data-track data-steps={gridPipeline.length}>
@@ -222,16 +223,16 @@ function Grid() {
   );
 }
 
-/* ───────────────────────── 04 AtomQuest ───────────────────────── */
-function Atom() {
-  const p = projects[3];
+/* ───────────────────────── 01 Nexus ───────────────────────── */
+function Nexus() {
+  const p = pj('nexus');
   return (
-    <article id="atomquest" className="proj atom" data-tone="ember">
-      <div className="ptrack" data-track data-steps={atomRoles.length}>
+    <article id="nexus" className="proj nexus" data-tone="petrol">
+      <div className="ptrack" data-track data-steps={nexusSteps.length}>
         <div className="psticky">
           <Head p={p} />
           <ol className="stairs">
-            {atomRoles.map((r, i) => (
+            {nexusSteps.map((r, i) => (
               <li key={r.t} data-i={i} style={{ ['--i' as string]: i }}>
                 <span>0{i + 1}</span>
                 <h4>{r.t}</h4>
@@ -239,10 +240,10 @@ function Atom() {
               </li>
             ))}
           </ol>
-          <Shot m={media.atom} tilt={0.2} tint={0.1} label="Public sign-in page; the application shows demo figures" />
-          <p className="windows" aria-label="Review windows">
-            <small>Review windows</small>
-            {['Q1', 'Q2', 'Q3', 'Q4 / Annual'].map((q) => <span key={q}>{q}</span>)}
+          <Shot m={media.nexus} tilt={0.2} tint={0.1} label="Nexus overview after a reference run on 7 generated tasks" />
+          <p className="windows" aria-label="Verifier levels">
+            <small>Verifier levels</small>
+            {['L0 naive', 'L1 self-judging', 'L2 hardened'].map((q) => <span key={q}>{q}</span>)}
           </p>
         </div>
       </div>
@@ -256,12 +257,12 @@ export default function Work() {
       <Sprite />
       <div className="wrap workhead">
         <p className="eyebrow" data-split="lines">02 · Selected work</p>
-        <h2 className="statement" data-split="chars">Four systems, each built end to end.</h2>
+        <h2 className="statement" data-split="chars">Four projects, each built end to end.</h2>
       </div>
-      <Aqua />
+      <Nexus />
       <Fin />
+      <Aqua />
       <Grid />
-      <Atom />
     </section>
   );
 }

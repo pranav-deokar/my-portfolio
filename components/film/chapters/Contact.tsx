@@ -23,7 +23,7 @@ export default function Contact() {
       <div className="wrap">
         <p className="eyebrow" data-split="lines">08 · Contact</p>
         <h2 className="statement big" data-split="chars">Make the next move.</h2>
-        <p className="lede">Open to AI/ML, data science, analytics engineering and AI-native software engineering roles.</p>
+        <p className="lede">Open to AI engineering, LLM evaluation and data engineering roles.</p>
 
         <a className="mail" href={'mailto:' + identity.email} data-magnetic="0.18" data-cursor="Write">
           {identity.email}<span aria-hidden="true">↗</span>

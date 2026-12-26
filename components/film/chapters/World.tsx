@@ -6,7 +6,7 @@ import { motion, clamp } from '../motion/store';
 /* the camera holds on six objects; each hold has a caption */
 const caps = [
   { at: 0.0, k: 'The desk', t: 'Where it gets built.', d: 'A lamp, a screen and a notebook. Everything here is a real project, a real figure or a real date.' },
-  { at: 0.19, k: 'On the monitor', t: 'Four projects.', d: 'AquaSweep, FinPilot AI, transformer fault prediction and AtomQuest, as they actually look.' },
+  { at: 0.19, k: 'On the monitor', t: 'Four projects.', d: 'Nexus, FinPilot AI, AquaSweep and transformer fault prediction, as they actually look.' },
   { at: 0.375, k: 'In the notebook', t: 'Measured, not claimed.', d: 'Precision 90.53, recall 86, F1 88.21 from the detector’s evaluation. Field trials come next.' },
   { at: 0.5, k: 'The red book', t: 'Registered design.', d: 'Floating waste collection boat, registered 9 August 2026 with the team and guide.' },
   { at: 0.625, k: 'On the wall', t: 'The path so far.', d: 'B.Tech, ServiceNow, Celebal, the design registration and an accepted paper at ICIP 2027.' },

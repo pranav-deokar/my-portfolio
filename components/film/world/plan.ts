@@ -62,13 +62,13 @@ export function buildPlan(docsIn: Doc[]): Plan {
   /* 0. the room */
   out.push({
     stop: 'home', cam: [[1.1, 1.75, 6.9], [-1.55, 0.95, -0.4]], travel: 0, hold: 70, ch: {},
-    card: { hero: true, kicker: identity.role, title: identity.name, text: identity.line + '. Every object in this room is a chapter of the portfolio. Scroll to walk through it.' },
+    card: { hero: true, kicker: identity.role, title: identity.name, text: 'I build LLM evaluation tools, agentic apps and data pipelines. Every object in this room is part of the portfolio: scroll to walk through it.' },
   });
 
   /* 0b. the photo frame: about */
   out.push({
     stop: 'about', cam: [[2.46, 0.5, 0.16], [2.55, 0.2, -0.8]], travel: STOP, hold: 64, ch: {},
-    card: { kicker: 'About', title: identity.fullName, text: 'Computer engineering student at Sanjivani College of Engineering, Kopargaon (SPPU), AI/ML Honours, CGPA 8.98. Data engineering intern at Celebal Technologies in summer 2026. Based near Kopargaon.' },
+    card: { kicker: 'About', title: identity.name, text: 'I build evaluation tooling for coding agents, tool-calling apps with retrieval, and data pipelines that stop on bad data. B.Tech in Computer Science (AI/ML Honours) from Sanjivani College of Engineering, CGPA 8.98. Data engineering at Celebal Technologies in 2026. Based near Kopargaon.' },
   });
 
   /* 1. whiteboard: capabilities */
@@ -81,7 +81,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
   projects.forEach((p, i) => out.push({
     stop: 'work', cam: [[0, 0.99, 1.85], [0, 0.98, -0.5]], travel: i ? STEP : STOP, hold: H + 8, ch: { mon: i, monOn: 1 },
     card: {
-      kicker: `${p.index} / 04 · ${p.kind}`, title: p.title, text: p.lead + ' ' + p.note, chips: p.stack,
+      kicker: `${p.index} / 0${projects.length} · ${p.kind}`, title: p.title, text: p.lead + ' ' + p.note, chips: p.stack,
       links: [
         ...(p.live ? [{ label: 'Live site ↗', href: p.live }] : []),
         ...(p.repo ? [{ label: 'Source ↗', href: p.repo }] : []),
@@ -99,7 +99,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
 
   /* 4. registry book: documented record */
   const regCam = (n: number): [V3, V3] => [[2.12, 1.12, 0.9], [2.28, 0.05, 0.0]];
-  out.push({ stop: 'evidence', cam: regCam(0), travel: STOP, hold: H - 8, ch: { reg: 0, nb: 0 }, card: { kicker: 'The red book', title: 'The documented record.', text: 'A registered design, an accepted paper and every certificate and recognition, kept in one place.' } });
+  out.push({ stop: 'evidence', cam: regCam(0), travel: STOP, hold: H - 8, ch: { reg: 0, nb: 0 }, card: { kicker: 'The red book', title: 'The documented record.', text: 'The registered design, the accepted paper and the certificates I hold.' } });
   const pg = (i: number) => pages[i];
   const pgTitle = (s?: PageSpec) => (!s ? '' : s.kind === 'design' ? 'Registered industrial design' : s.kind === 'icip' ? 'ICIP 2027 acceptance' : s.doc.title);
   const pgLinks = (s?: PageSpec): CardLink[] => (!s || s.kind !== 'doc' ? [] : [
@@ -138,7 +138,7 @@ export function buildPlan(docsIn: Doc[]): Plan {
     const cx = shelfX(i);
     out.push({
       stop: 'stack', cam: [[cx + 0.05, 1.98, 0.6], [cx, 1.88, -1.0]], travel: i ? 38 : STOP, hold: H - 8, ch: i ? { shelf: i } : { shelf: i, wall: 9 },
-      card: { kicker: `The stack · 0${i + 1} / 0${stack.length}`, title: g.group, text: 'One book per discipline, pulled from the shelf.', chips: g.items },
+      card: { kicker: `The stack · 0${i + 1} / 0${stack.length}`, title: g.group, text: g.note, chips: g.items },
     });
   });
 
@@ -151,14 +151,14 @@ export function buildPlan(docsIn: Doc[]): Plan {
   /* 7. laptop: code */
   out.push({
     stop: 'code', cam: [[-0.85, 0.72, 1.45], [-1.3, 0.4, 0.4]], travel: STOP, hold: 80, ch: { lap: 1, shelf: 11, deck: -5 },
-    card: { kicker: 'On the laptop · development record', title: 'The work continues.', text: 'Public GitHub activity, read live from GitHub. Nothing here is edited.', links: [{ label: '@pranav-deokar ↗', href: identity.github }] },
+    card: { kicker: 'On the laptop · development record', title: 'Recent commits.', text: 'Public GitHub activity, read live from GitHub. Nothing here is edited.', links: [{ label: '@pranav-deokar ↗', href: identity.github }] },
   });
 
   /* 8. phone: contact */
   out.push({
     stop: 'contact', cam: [[-0.3, 0.6, 2.1], [-0.3, 0.5, 1.5]], travel: STOP, hold: 150, ch: { phone: 1, lap: 0 },
     card: {
-      kicker: 'Pick up the phone', title: 'Say hello.', text: 'Open to AI/ML, data science, analytics engineering and AI-native software roles. Everything on the phone is tappable.',
+      kicker: 'Pick up the phone', title: 'Say hello.', text: 'Open to AI engineering, LLM evaluation and data engineering roles. Everything on the phone is tappable.',
       links: [
         { label: identity.email, href: 'mailto:' + identity.email },
         { label: 'LinkedIn ↗', href: identity.linkedin },

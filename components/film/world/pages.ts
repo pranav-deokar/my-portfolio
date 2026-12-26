@@ -46,14 +46,15 @@ function loadImg(key: string, src: string, cors = false) {
   i.src = src; imgs[key] = i; return i;
 }
 export function preload(docs: Doc[]) {
-  loadImg('fin', media.fin.src); loadImg('grid', media.grid.src); loadImg('atom', media.atom.src); loadImg('aqua', media.aquaApp.src);
+  loadImg('fin', media.fin.src); loadImg('grid', media.grid.src); loadImg('nexus', media.nexus.src); loadImg('aqua', media.aquaApp.src);
   docs.forEach((d) => d.image && !/\.(pdf|mp4|webm|mov)(\?|$)/i.test(d.image) && loadImg('doc:' + d.id, d.image, true));
 }
 const okImg = (k: string) => { const i = imgs[k]; return i && i.complete && i.naturalWidth ? i : null; };
 export const getImg = okImg;
 
 /* ───────────────── monitor ───────────────── */
-const shots = ['aqua', 'fin', 'grid', 'atom'];
+const shots = projects.map((p) => (p.id === 'aqua' ? 'aqua' : p.id));
+const captions: Record<string, string> = { nexus: 'NEXUS OVERVIEW AFTER A REFERENCE RUN', aqua: 'ORIGINAL ANDROID CONTROL INTERFACE', grid: 'RENDERED FROM SOURCE', fin: 'PUBLIC LANDING PAGE' };
 export const SW = 1920, SH = 1080;
 
 function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
@@ -65,7 +66,7 @@ function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
   g.fillStyle = 'rgba(242,235,222,.06)'; g.fillRect(0, 0, SW, 64);
   ['#c9674a', GOLD, '#8aa07a'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(46 + k * 34, 32, 9, 0, 6.3); g.fill(); });
   g.fillStyle = 'rgba(242,235,222,.5)'; g.font = `500 20px ${MONO}`; g.fillText('selected-work — pranav.dev', SW / 2 - 150, 39);
-  g.fillStyle = GOLD; g.font = `500 22px ${MONO}`; g.fillText(`${p.index} / 04  ·  ${p.kind.toUpperCase()}  ·  ${p.year}`, 90, 180);
+  g.fillStyle = GOLD; g.font = `500 22px ${MONO}`; g.fillText(`${p.index} / 0${projects.length}  ·  ${p.kind.toUpperCase()}  ·  ${p.year}`, 90, 180);
   g.fillStyle = CREAM; g.font = `300 104px ${SERIF}`;
   const ty = wrap(g, p.title, 90, 300, 780, 108);
   g.fillStyle = 'rgba(242,235,222,.7)'; g.font = `400 29px ${SANS}`;
@@ -93,7 +94,7 @@ function drawSlide(g: CanvasRenderingContext2D, i: number): Hit[] {
     else g.drawImage(im, fx + 8, fy + 8, fw - 16, fh - 16);
   } else { g.fillStyle = '#1b1815'; g.fillRect(fx, fy, fw, fh); }
   g.restore();
-  g.fillStyle = 'rgba(242,235,222,.4)'; g.font = `500 17px ${MONO}`; g.fillText(i === 0 ? 'ORIGINAL ANDROID CONTROL INTERFACE' : i === 2 ? 'RENDERED FROM SOURCE' : 'PUBLIC LANDING PAGE', fx, fy + fh + 34);
+  g.fillStyle = 'rgba(242,235,222,.4)'; g.font = `500 17px ${MONO}`; g.fillText(captions[p.id], fx, fy + fh + 34);
   return hits;
 }
 
@@ -130,7 +131,7 @@ export function drawBoard(g: CanvasRenderingContext2D, active: number) {
   g.fillStyle = '#1b1714'; g.fillRect(0, 0, BW, BH);
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,236,200,${Math.random() * 0.025})`; g.fillRect(Math.random() * BW, Math.random() * BH, 40 + Math.random() * 160, 2 + Math.random() * 6); }
   g.fillStyle = GOLD; g.font = `500 26px ${MONO}`; g.fillText('WHAT I BUILD', 90, 100);
-  g.fillStyle = 'rgba(242,235,222,.9)'; g.font = `300 74px ${SERIF}`; g.fillText('Five things, done properly.', 90, 190);
+  g.fillStyle = 'rgba(242,235,222,.9)'; g.font = `300 74px ${SERIF}`; g.fillText('Five areas I work in.', 90, 190);
   capabilities.forEach((c, i) => {
     const y = 300 + i * 132;
     const w = Math.max(0, 1 - Math.abs(active - i));
@@ -154,12 +155,12 @@ export function drawNote(g: CanvasRenderingContext2D, i: number, S = 768) {
 }
 
 /* ───────────────── shelf ───────────────── */
-export const spineCols = ['#6b3b2a', '#3d4a3a', '#8a6a3a', '#5a2c3a', '#5a4630', '#6a5a46'];
+export const spineCols = ['#2f4a45', '#6b3b2a', '#8a6a3a', '#3d4a3a', '#5a2c3a', '#5a4630', '#6a5a46'];
 export function drawSpine(g: CanvasRenderingContext2D, i: number) {
   g.fillStyle = spineCols[i]; g.fillRect(0, 0, 160, 640);
   g.fillStyle = 'rgba(236,200,140,.7)'; g.fillRect(0, 50, 160, 4); g.fillRect(0, 586, 160, 4); g.fillRect(0, 62, 160, 1.5);
   g.save(); g.translate(80, 320); g.rotate(-Math.PI / 2); g.fillStyle = '#f0e2c4'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `500 54px ${SERIF}`; g.fillText(stack[i].group.replace('Infrastructure & edge', 'Edge & infra').replace('LLM & agentic AI', 'LLM & agents'), 0, 0); g.restore();
+  g.font = `500 54px ${SERIF}`; g.fillText(stack[i].group, 0, 0); g.restore();
 }
 export function drawShelfCover(g: CanvasRenderingContext2D, i: number) {
   const s = stack[i];

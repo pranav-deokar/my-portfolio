@@ -7,9 +7,9 @@ import { Analytics } from '@vercel/analytics/react';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://pranavdeokar.in'),
-  title: 'Pranav Deokar | Computer engineer, AI/ML and intelligent software',
+  title: 'Pranav Deokar | AI and software engineer',
   description:
-    'Computer engineer (B.Tech, AI/ML Honours) building edge AI, agentic software and data-driven systems. AquaSweep, FinPilot AI, transformer fault prediction and AtomQuest.',
+    'AI and software engineer building LLM evaluation tooling, agentic applications and data pipelines. Nexus, FinPilot AI, AquaSweep and transformer fault prediction.',
   keywords: ['Pranav Deokar', 'AI/ML engineer', 'data engineering', 'analytics engineering', 'computer vision', 'agentic AI', 'Next.js', 'Python'],
   authors: [{ name: 'Pranav Balasaheb Deokar' }],
   openGraph: {

@@ -7,8 +7,8 @@
 export const identity = {
   name: 'Pranav Deokar',
   fullName: 'Pranav Balasaheb Deokar',
-  role: 'Computer engineer',
-  line: 'AI/ML · intelligent software · data-driven systems',
+  role: 'AI & software engineer',
+  line: 'LLM evaluation · agentic systems · data pipelines',
   email: 'pranavdeokar6@gmail.com',
   github: 'https://github.com/pranav-deokar',
   /** Portrait shown in the photo frame on the desk. Replace this one file to update it. */
@@ -29,11 +29,11 @@ export const chapters = [
 ] as const;
 
 export const capabilities = [
-  { n: '01', title: 'Perception', text: 'Image recognition and sensor classification that run on small hardware.', tags: 'YOLO11n · TensorFlow Lite · scikit-learn', proof: 'AquaSweep · Transformer monitoring' },
-  { n: '02', title: 'Reasoning', text: 'Retrieval, tool selection and grounded answers over a user’s own documents.', tags: 'Gemini API · RAG · pgvector · FastAPI', proof: 'FinPilot AI' },
-  { n: '03', title: 'Data', text: 'Ingestion, transformation and validation that stops a pipeline when it should.', tags: 'SQL · PySpark · Delta Lake · Azure Data Factory', proof: 'Celebal Technologies' },
-  { n: '04', title: 'Software', text: 'Interfaces, APIs and role-based workflows built to be used by other people.', tags: 'Next.js · React · REST · Supabase · Java', proof: 'FinPilot AI · AtomQuest' },
-  { n: '05', title: 'Edge', text: 'Embedded control and offline-first monitoring where the network cannot be trusted.', tags: 'ESP32 · Raspberry Pi · UART · Kotlin', proof: 'AquaSweep' },
+  { n: '01', title: 'Evaluation', text: 'Benchmarks and verifiers for coding agents, tested against the reward hacks that inflate scores.', tags: 'Verifier design · Reward-hack audits · Statistical testing · SFT and RL data export', proof: 'Nexus' },
+  { n: '02', title: 'Agents & RAG', text: 'Tool-calling agents that ask for missing details, search a user’s own documents and stop at a call budget.', tags: 'Gemini API · Tool calling · RAG · pgvector', proof: 'FinPilot AI' },
+  { n: '03', title: 'Data', text: 'Incremental pipelines with checks that halt a run instead of passing bad records downstream.', tags: 'SQL · PySpark · Delta Lake · Azure Data Factory', proof: 'Celebal Technologies' },
+  { n: '04', title: 'Software', text: 'Full-stack products with authentication, typed APIs and input validation.', tags: 'Next.js · TypeScript · FastAPI · Supabase', proof: 'FinPilot AI · Nexus' },
+  { n: '05', title: 'Applied ML', text: 'Classical models and computer vision, wired to real sensors and cameras.', tags: 'scikit-learn · YOLO11n · TensorFlow Lite · FastAPI', proof: 'AquaSweep · Transformer fault prediction' },
 ] as const;
 
 export const aquaLayers = [
@@ -61,23 +61,25 @@ export const gridPipeline = [
   { t: 'Dashboard', d: 'React interface with history and fault explanations' },
 ] as const;
 
-export const atomRoles = [
-  { t: 'Employee', d: 'Creates goals with targets and weightage, submits the goal sheet, performs check-ins.' },
-  { t: 'Manager', d: 'Reviews and approves submissions, tracks the team’s achievement.' },
-  { t: 'Admin', d: 'Governs the cycle, reviews audit trails and organization-wide analytics.' },
+export const nexusSteps = [
+  { t: 'Generate', d: 'Seeded, deterministic tasks from 7 families at 5 difficulty levels. A reference solution sets the answers.' },
+  { t: 'Admit', d: 'Kept only if the reference passes, an empty workspace fails and every non-equivalent mutant is rejected.' },
+  { t: 'Audit', d: 'Seven reward-hack probes run against three verifier levels: naive, self-judging and hardened.' },
+  { t: 'Analyse', d: 'Agent results get Wilson intervals, exact McNemar tests and an item-response ability fit.' },
+  { t: 'Export', d: 'Verified runs become SFT, preference-pair and RL-rollout datasets.' },
 ] as const;
 
 export const projects = [
   {
-    id: 'aqua',
+    id: 'nexus',
     index: '01',
-    title: 'AquaSweep',
-    kind: 'Edge AI · Robotics',
-    year: '2026–27',
-    lead: 'A solar-powered autonomous boat that sees floating waste, decides, and collects it.',
-    stack: ['YOLO11n', 'Raspberry Pi', 'ESP32', 'Kotlin', 'Jetpack Compose'],
-    note: 'Field trials have not been carried out yet. Detection figures are from the research evaluation, not a measured retrieval rate.',
-    repo: null as string | null, // repository is currently empty on GitHub; link intentionally hidden
+    title: 'Nexus',
+    kind: 'LLM evaluation · Verifier hardening',
+    year: '2026',
+    lead: 'Evaluation infrastructure for coding agents. It checks whether a benchmark’s verifier can be fooled before the score is trusted.',
+    stack: ['Node.js', 'Python', 'SQLite', 'OpenRouter', 'Three.js'],
+    note: 'Reference run: on 4 audited tasks the hardened verifier blocked every reward-hack probe and the naive one blocked 14%. It exports training data but does not train models, and real LLM pass rates are not measured yet.',
+    repo: 'https://github.com/pranav-deokar/nexus-agent-eval' as string | null,
     live: null as string | null,
   },
   {
@@ -86,42 +88,43 @@ export const projects = [
     title: 'FinPilot AI',
     kind: 'Agentic AI · Full-stack',
     year: '2026',
-    lead: 'An advisor that asks the right questions before it answers, and reasons over your own documents.',
-    stack: ['Gemini', 'Next.js', 'PostgreSQL', 'pgvector', 'Zod'],
-    note: '25 application pages and six API routes with authentication and email verification.',
-    repo: 'https://github.com/pranav-deokar/Agentic-AI-Finance-Advisory-Agent',
-    live: 'https://finpilot.pranavdeokar.in',
+    lead: 'An advisor agent that asks for missing details instead of guessing, then answers from your own documents.',
+    stack: ['Gemini', 'Next.js', 'pgvector', 'Supabase', 'Zod'],
+    note: 'Ten tools with a five-call budget per turn, and RAG over PDF, CSV and Excel uploads. 25 pages and six API routes behind Supabase login.',
+    repo: 'https://github.com/pranav-deokar/Agentic-AI-Finance-Advisory-Agent' as string | null,
+    live: 'https://finpilot.pranavdeokar.in' as string | null,
   },
   {
-    id: 'grid',
+    id: 'aqua',
     index: '03',
-    title: 'Transformer fault prediction',
-    kind: 'Machine learning · IoT',
-    year: '2026',
-    lead: 'From a transformer’s sensors to a classified fault and a plain-language explanation.',
-    stack: ['Python', 'FastAPI', 'scikit-learn', 'ESP32', 'React'],
-    note: 'Rule-based checks cover overheating, overload and voltage instability. The LLM explanation falls back gracefully when the API fails.',
-    repo: 'https://github.com/pranav-deokar/transformer-fault-prediction',
+    title: 'AquaSweep',
+    kind: 'Computer vision · Embedded',
+    year: '2026–27',
+    lead: 'A solar-powered boat that detects floating waste with YOLO11n on a Raspberry Pi and steers an ESP32 to collect it.',
+    stack: ['YOLO11n', 'Raspberry Pi', 'ESP32', 'Kotlin', 'Jetpack Compose'],
+    note: 'Field trials have not been carried out yet. The detection figures come from model evaluation, not a measured retrieval rate.',
+    repo: null as string | null, // repository is currently empty on GitHub; link intentionally hidden
     live: null as string | null,
   },
   {
-    id: 'atom',
+    id: 'grid',
     index: '04',
-    title: 'AtomQuest',
-    kind: 'Full-stack · Analytics',
+    title: 'Transformer fault prediction',
+    kind: 'Applied ML · Backend',
     year: '2026',
-    lead: 'Goal setting, approval and quarterly review for a whole organization, with an audit trail.',
-    stack: ['React', 'Supabase', 'PostgreSQL', 'Row Level Security'],
-    note: 'Built for AtomQuest Hackathon 1.0. Review windows: Q1, Q2, Q3 and Q4 / Annual.',
-    repo: 'https://github.com/pranav-deokar/AtomQuest-Goal-Intelligence-Platform',
-    live: 'https://atom-quest-goal-intelligence-platfo.vercel.app/',
+    lead: 'ESP32 sensor readings in, a classified fault and a plain-English explanation out.',
+    stack: ['Python', 'FastAPI', 'scikit-learn', 'OpenRouter', 'React'],
+    note: 'Five endpoints, a decision tree on six features and rule checks for five fault types. The explanation falls back to a fixed message if the LLM API fails.',
+    repo: 'https://github.com/pranav-deokar/transformer-fault-prediction' as string | null,
+    live: null as string | null,
   },
 ] as const;
 
 export const media = {
   fin: { src: '/evidence/captures/fin-landing.jpg', alt: 'FinPilot AI public landing page', w: 1440, h: 900 },
   grid: { src: '/evidence/captures/grid-landing.jpg', alt: 'Transformer monitoring landing page rendered from source', w: 1440, h: 900 },
-  atom: { src: '/evidence/captures/atom-landing.jpg', alt: 'AtomQuest public sign-in page', w: 1440, h: 900 },
+  nexus: { src: '/evidence/captures/nexus-overview.jpg', alt: 'Nexus overview after a reference run: 7 tasks admitted, 32 agent runs, hardened verifier blocked every reward-hack probe', w: 1800, h: 1125 },
+  nexusGauntlet: { src: '/evidence/captures/nexus-verifiers.jpg', alt: 'Nexus verifier gauntlet: reward-hack probes against naive, self-judging and hardened verifier levels', w: 1800, h: 1125 },
   aquaApp: { src: '/evidence/aqua-command-manual.webp', alt: 'Original AquaSweep Android control interface, manual mode', w: 412, h: 434 },
   aquaFront: { src: '/evidence/aquasweep-front.webp', alt: 'AquaSweep prototype, front', w: 170, h: 163 },
   aquaRear: { src: '/evidence/aquasweep-rear.webp', alt: 'AquaSweep prototype, rear', w: 170, h: 163 },
@@ -136,20 +139,21 @@ export const metrics = [
 ] as const;
 
 export const timeline = [
-  { when: '2023 — 2027', type: 'Education', title: 'B.Tech Computer Engineering', body: 'Sanjivani College of Engineering, Kopargaon. AI/ML Honours.', fact: 'CGPA 8.98 / 10' },
-  { when: 'Feb — Mar 2026', type: 'Virtual internship', title: 'ServiceNow', body: 'System administration, Flow Designer workflows, REST integration and testing.', fact: 'Workflow automation' },
-  { when: 'Jun — Aug 2026', type: 'Internship', title: 'Celebal Technologies', body: 'Data engineering: parameterized Azure Data Factory ingestion and PySpark / Delta Lake transformations.', fact: '7,946 rows · 4 datasets · 15+ SQL checks' },
-  { when: '9 Aug 2026', type: 'Intellectual property', title: 'Registered industrial design', body: 'Floating waste collection boat, jointly registered with the team and guide.', fact: 'No. 512756-001 · Class 12-06' },
+  { when: '2023 — 2027', type: 'Education', title: 'B.Tech, Computer Science', body: 'Sanjivani College of Engineering, Kopargaon, with AI/ML Honours.', fact: 'CGPA 8.98 / 10' },
+  { when: 'Feb — Mar 2026', type: 'Virtual internship', title: 'ServiceNow', body: 'Built Flow Designer workflows, tested them against edge cases and added REST API integrations.', fact: 'Workflow automation' },
+  { when: 'Jun — Aug 2026', type: 'Internship', title: 'Celebal Technologies', body: 'Data engineering: parameterized Azure Data Factory loads into Delta Lake, then a Bronze, Silver, Gold PySpark pipeline with run-stopping SQL checks.', fact: '7,946 rows · 4 datasets · 15+ checks' },
+  { when: '9 Aug 2026', type: 'Intellectual property', title: 'Registered industrial design', body: 'Floating waste collection boat, registered jointly with the team and guide.', fact: 'No. 512756-001 · Class 12-06' },
   { when: '25–27 Feb 2027', type: 'Research · accepted', title: 'ICIP 2027', body: 'Oral presentation at VIT Pune, Sensors and IoT track.', fact: 'Accepted, not yet published' },
 ] as const;
 
 export const stack = [
-  { group: 'Core', items: ['Python', 'SQL', 'Java', 'C / C++', 'JavaScript', 'TypeScript'] },
-  { group: 'Machine learning', items: ['scikit-learn', 'YOLO11n', 'TensorFlow Lite', 'Computer vision', 'Model evaluation'] },
-  { group: 'LLM & agentic AI', items: ['Gemini API', 'RAG', 'Tool calling', 'LangChain', 'pgvector'] },
-  { group: 'Data', items: ['PySpark', 'Delta Lake', 'Databricks', 'Azure Data Factory', 'Power BI', 'Tableau'] },
-  { group: 'Software', items: ['Next.js', 'React', 'FastAPI', 'REST APIs', 'Supabase', 'PostgreSQL'] },
-  { group: 'Infrastructure & edge', items: ['Docker', 'Git', 'Linux', 'ESP32', 'Raspberry Pi', 'Kotlin'] },
+  { group: 'LLM evaluation', note: 'What Nexus is built on: deciding whether a score can be trusted, and turning verified runs into training data.', items: ['Verifier design', 'Reward-hack audits', 'Benchmark construction', 'Statistical testing', 'SFT and RL data export', 'Agent sandboxes'] },
+  { group: 'LLM & agents', note: 'Tool-calling agents and retrieval, from FinPilot AI and the transformer explanations.', items: ['Gemini API', 'OpenRouter', 'Tool calling', 'RAG and embeddings', 'LangChain, LangGraph', 'Prompt engineering'] },
+  { group: 'Core', note: 'The languages I write most.', items: ['Python', 'SQL', 'TypeScript', 'Java', 'C / C++'] },
+  { group: 'Machine learning', note: 'Classical models, evaluated properly.', items: ['scikit-learn', 'Model evaluation', 'F1 and accuracy', 'Train/test split', 'YOLO11n', 'Edge-case testing'] },
+  { group: 'Data', note: 'From the Celebal Technologies internship.', items: ['PySpark', 'Delta Lake', 'Databricks', 'Azure Data Factory', 'Data validation'] },
+  { group: 'Software', note: 'Full-stack and backend.', items: ['Next.js', 'React', 'FastAPI', 'REST APIs', 'Supabase', 'PostgreSQL'] },
+  { group: 'Cloud & tools', note: 'Day-to-day tooling.', items: ['Docker', 'Git / GitHub', 'Linux', 'Azure Blob Storage'] },
 ] as const;
 
 export const resumes = [
@@ -158,10 +162,7 @@ export const resumes = [
   { k: 'software', label: 'Software engineering' },
 ] as const;
 
-/**
- * The card box. Only facts the owner has stated or that are already on the pages above.
- * Copyright and Patent are intentionally empty until the documents are supplied.
- */
+/** The card box. Only facts the owner has stated or that are already on the pages above. */
 export type DeckEntry = {
   id: string;
   face: { kind: 'empty'; kicker: string; title: string; sub: string } | { kind: 'image'; kicker: string; title: string; src: string; caption: string } | { kind: 'info'; kicker: string; title: string; rows: { t: string; d: string }[] };
@@ -186,25 +187,27 @@ export const deck: DeckEntry[] = [
   {
     id: 'recognition',
     face: { kind: 'info', kicker: 'Competitions', title: 'Recognition', rows: [
+      { t: 'India Innovates 2026', d: 'Finalist in the national round, with SWACHH-AI.' },
+      { t: 'eVIHack 1.0', d: '2nd runner-up, August to September 2025.' },
       { t: 'KPIT Sparkle', d: 'AquaSweep was shortlisted for the SME review round.' },
-      { t: 'AtomQuest Hackathon 1.0', d: 'AtomQuest, a goal-intelligence platform, was built for this event.' },
-      { t: 'NHAI Hackathon 7.0', d: 'A proposal was prepared for FaceGuard Edge, offline face recognition with liveness.' },
+      { t: 'NHAI Hackathon 7.0', d: 'FaceGuard Edge proposal: offline face recognition with liveness.' },
     ] },
-    kicker: 'Competitions · card 3', title: 'Recognition', text: 'AquaSweep was shortlisted for the SME review round of KPIT Sparkle. AtomQuest was built for AtomQuest Hackathon 1.0. A FaceGuard Edge proposal was prepared for NHAI Hackathon 7.0.',
+    kicker: 'Competitions · card 3', title: 'Recognition', text: 'Finalist at India Innovates 2026 (national round, SWACHH-AI) and 2nd runner-up at eVIHack 1.0. AquaSweep was shortlisted for the SME review round of KPIT Sparkle, and a FaceGuard Edge proposal was prepared for NHAI Hackathon 7.0.',
   },
   {
     id: 'education',
     face: { kind: 'info', kicker: 'Education', title: 'Education', rows: [
-      { t: '2023 – 2027', d: 'B.Tech Computer Engineering, AI/ML Honours. Sanjivani College of Engineering, Kopargaon (SPPU). CGPA 8.98.' },
+      { t: '2023 – 2027', d: 'B.Tech Computer Science Engineering, AI/ML Honours. Sanjivani College of Engineering, Kopargaon (SPPU). CGPA 8.98.' },
       { t: 'HSC · 2023', d: 'Shreeganesh Junior College, Korhale. 82%.' },
       { t: 'SSC · 2021', d: 'Shivshankar Vidyamandir, Rawande. 88%.' },
+      { t: 'Course · Jul 2026', d: 'Agentic AI Engineering Masterclass, Udemy.' },
     ] },
-    kicker: 'Education · card 4', title: 'Where I studied', text: 'B.Tech in Computer Engineering with AI/ML Honours at Sanjivani College of Engineering, Kopargaon (SPPU), CGPA 8.98. HSC 82% (2023) and SSC 88% (2021).',
+    kicker: 'Education · card 4', title: 'Education and training', text: 'B.Tech in Computer Science Engineering with AI/ML Honours at Sanjivani College of Engineering, Kopargaon (SPPU), CGPA 8.98. HSC 82% (2023) and SSC 88% (2021). Completed the Agentic AI Engineering Masterclass on Udemy in July 2026.',
   },
   {
-    id: 'aqua-layers',
-    face: { kind: 'info', kicker: 'How it works', title: 'AquaSweep', rows: aquaLayers.map((l) => ({ t: l.title, d: l.body })) },
-    kicker: 'Under the hood · AquaSweep', title: 'Six layers, one boat.', text: aquaLayers.map((l) => `${l.title}: ${l.body}`).join(' '),
+    id: 'nexus-steps',
+    face: { kind: 'info', kicker: 'How it works', title: 'Nexus', rows: nexusSteps.map((l) => ({ t: l.t, d: l.d })) },
+    kicker: 'Under the hood · Nexus', title: 'Can the score be trusted?', text: nexusSteps.map((l) => `${l.t}: ${l.d}`).join(' '),
   },
   {
     id: 'fin-steps',
@@ -212,14 +215,14 @@ export const deck: DeckEntry[] = [
     kicker: 'Under the hood · FinPilot AI', title: 'One question, four steps.', text: finSteps.map((l) => `${l.t}: ${l.d}`).join(' '),
   },
   {
+    id: 'aqua-layers',
+    face: { kind: 'info', kicker: 'How it works', title: 'AquaSweep', rows: aquaLayers.map((l) => ({ t: l.title, d: l.body })) },
+    kicker: 'Under the hood · AquaSweep', title: 'Six layers, one boat.', text: aquaLayers.map((l) => `${l.title}: ${l.body}`).join(' '),
+  },
+  {
     id: 'grid-pipeline',
     face: { kind: 'info', kicker: 'How it works', title: 'Transformer', rows: gridPipeline.map((l) => ({ t: l.t, d: l.d })) },
     kicker: 'Under the hood · Transformer fault prediction', title: 'Sensor to explanation.', text: gridPipeline.map((l) => `${l.t}: ${l.d}`).join(' '),
-  },
-  {
-    id: 'atom-roles',
-    face: { kind: 'info', kicker: 'How it works', title: 'AtomQuest', rows: atomRoles.map((l) => ({ t: l.t, d: l.d })) },
-    kicker: 'Under the hood · AtomQuest', title: 'Three roles, one cycle.', text: atomRoles.map((l) => `${l.t}: ${l.d}`).join(' '),
   },
   {
     id: 'more',

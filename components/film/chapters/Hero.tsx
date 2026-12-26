@@ -87,8 +87,8 @@ function buildTargets(N: number, aspect: number, font: string) {
 }
 
 const stages = [
-  { k: '01', t: 'Perception', d: 'YOLO on a Raspberry Pi, reading a lake for floating waste.' },
-  { k: '02', t: 'Reasoning', d: 'Agents that retrieve, choose tools and answer from your own documents.' },
+  { k: '01', t: 'Evaluation', d: 'Verifiers for coding agents, audited against reward hacks.' },
+  { k: '02', t: 'Agents', d: 'Tool-calling apps that retrieve and answer from your own documents.' },
   { k: '03', t: 'Data', d: 'Pipelines that stop bad records before they reach a table.' },
 ];
 
@@ -207,7 +207,7 @@ export default function Hero() {
           <span className="hw">Deokar</span>
         </h1>
         <div className="hero-foot">
-          <p className="hero-line">Intelligent software and data-driven systems, from vision on a boat to agents that reason over your own documents.</p>
+          <p className="hero-line">LLM evaluation, agentic applications and data pipelines, built end to end.</p>
           <div className="hero-row">
             <a className="hero-link" href="#work" data-cursor="Work">See the work <span aria-hidden="true">↓</span></a>
             <a className="hero-link quiet" href="#contact" data-cursor="Contact">Get in touch</a>

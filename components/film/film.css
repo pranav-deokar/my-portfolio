@@ -244,11 +244,11 @@ html { background: #05060a; }
 .thresholds { grid-column: 1 / -1; grid-row: 3; margin-top: 18px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--faint); text-transform: uppercase; line-height: 1.7; position: relative; z-index: 3; }
 .thresholds b { color: var(--petrol); font-weight: 400; margin-right: 10px; }
 
-/* ───────── 04 atomquest ───────── */
-.atom .ptrack { height: 380vh; }
-.atom .psticky { grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); grid-template-rows: auto 1fr auto; align-items: start; }
-.atom .phead { grid-column: 1; grid-row: 1; }
-.atom .shot { grid-column: 2; grid-row: 1 / span 3; }
+/* ───────── 01 nexus ───────── */
+.nexus .ptrack { height: 380vh; }
+.nexus .psticky { grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); grid-template-rows: auto 1fr auto; align-items: start; }
+.nexus .phead { grid-column: 1; grid-row: 1; }
+.nexus .shot { grid-column: 2; grid-row: 1 / span 3; }
 .stairs { grid-column: 1; grid-row: 2; align-self: center; display: grid; gap: 0; margin-top: 3vh; }
 .stairs li { padding: 18px 20px 18px 0; border-top: 1px solid var(--line); margin-left: calc(var(--i) * clamp(18px, 3vw, 54px)); opacity: 0.35; transition: opacity 0.5s, border-color 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); display: grid; grid-template-columns: 44px 1fr; }
 .stairs li.is-on { opacity: 1; border-top-color: var(--ember); transform: translateX(10px); }
@@ -430,7 +430,7 @@ html { background: #05060a; }
   .pf-where { display: none; }
   .pf-nav { grid-template-columns: 1fr auto; }
 
-  .ptrack, .aqua .ptrack, .fin .ptrack, .grid .ptrack, .atom .ptrack { height: auto; }
+  .ptrack, .aqua .ptrack, .fin .ptrack, .grid .ptrack, .nexus .ptrack { height: auto; }
   .psticky { position: relative; height: auto; overflow: visible; padding-top: 12vh; padding-bottom: 12vh; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; gap: 34px; }
   .psticky > * { grid-column: 1 !important; grid-row: auto !important; }
   .xview { min-height: 460px; }
