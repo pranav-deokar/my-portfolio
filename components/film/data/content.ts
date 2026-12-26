@@ -148,12 +148,12 @@ export const timeline = [
 
 export const stack = [
   { group: 'LLM evaluation', note: 'What Nexus is built on: deciding whether a score can be trusted, and turning verified runs into training data.', items: ['Verifier design', 'Reward-hack audits', 'Benchmark construction', 'Statistical testing', 'SFT and RL data export', 'Agent sandboxes'] },
-  { group: 'LLM & agents', note: 'Tool-calling agents and retrieval, from FinPilot AI and the transformer explanations.', items: ['Gemini API', 'OpenRouter', 'Tool calling', 'RAG and embeddings', 'LangChain, LangGraph', 'Prompt engineering'] },
-  { group: 'Core', note: 'The languages I write most.', items: ['Python', 'SQL', 'TypeScript', 'Java', 'C / C++'] },
-  { group: 'Machine learning', note: 'Classical models, evaluated properly.', items: ['scikit-learn', 'Model evaluation', 'F1 and accuracy', 'Train/test split', 'YOLO11n', 'Edge-case testing'] },
-  { group: 'Data', note: 'From the Celebal Technologies internship.', items: ['PySpark', 'Delta Lake', 'Databricks', 'Azure Data Factory', 'Data validation'] },
+  { group: 'LLM & agents', note: 'Tool-calling agents and retrieval, from FinPilot AI and the transformer explanations.', items: ['Gemini API', 'OpenRouter', 'Tool calling', 'RAG and embeddings', 'pgvector', 'LangChain, LangGraph', 'Prompt engineering'] },
+  { group: 'Core', note: 'The languages I write most.', items: ['Python', 'SQL', 'Java', 'C / C++', 'JavaScript', 'TypeScript'] },
+  { group: 'Machine learning', note: 'Classical models, evaluated properly.', items: ['scikit-learn', 'Computer vision', 'YOLO11n', 'TensorFlow Lite', 'Model evaluation', 'F1 and accuracy'] },
+  { group: 'Data', note: 'From the Celebal Technologies internship.', items: ['PySpark', 'Delta Lake', 'Databricks', 'Azure Data Factory', 'Power BI', 'Tableau'] },
   { group: 'Software', note: 'Full-stack and backend.', items: ['Next.js', 'React', 'FastAPI', 'REST APIs', 'Supabase', 'PostgreSQL'] },
-  { group: 'Cloud & tools', note: 'Day-to-day tooling.', items: ['Docker', 'Git / GitHub', 'Linux', 'Azure Blob Storage'] },
+  { group: 'Infrastructure & edge', note: 'Tooling, and the hardware side of AquaSweep and the transformer monitor.', items: ['Docker', 'Git', 'Linux', 'ESP32', 'Raspberry Pi', 'Kotlin'] },
 ] as const;
 
 export const resumes = [
